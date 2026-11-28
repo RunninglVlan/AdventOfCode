@@ -4,10 +4,7 @@
 // https://adventofcode.com/2015/day/2
 Test.Run((notes, part, expected) => {
     var dimensions = notes.Split(Environment.NewLine).Select(Dimensions.From);
-    int result = part switch {
-        1 => dimensions.Sum(it => it.WrappingPaper()),
-        _ => dimensions.Sum(it => it.Ribbon()),
-    };
+    int result = dimensions.Sum(it => part == 1 ? it.WrappingPaper() : it.Ribbon());
     Assert.ActualEqualsExpected(result, expected);
 });
 
