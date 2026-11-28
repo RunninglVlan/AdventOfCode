@@ -5,16 +5,15 @@
 // https://adventofcode.com/2017/day/2
 Test.Run((notes, part, expected) => {
     int target = int.Parse(notes);
-    var current = Point.ZERO;
-    var direction = Point.RIGHT;
-    HashSet<Point> spiralGrid = [current];
+    (Point point, Point direction) current = (Point.ZERO, Point.RIGHT);
+    HashSet<Point> spiralGrid = [current.point,];
     while (spiralGrid.Count < target) {
-        current += direction;
-        spiralGrid.Add(current);
-        while (!spiralGrid.Contains(current + Point.TurnLeft(direction))) {
-            direction = Point.TurnLeft(direction);
+        current.point += current.direction;
+        spiralGrid.Add(current.point);
+        while (!spiralGrid.Contains(current.point + Point.TurnLeft(current.direction))) {
+            current.direction = Point.TurnLeft(current.direction);
         }
     }
-    int distance = Point.ManhattanDistance(current, Point.ZERO);
+    int distance = Point.ManhattanDistance(current.point, Point.ZERO);
     Assert.ActualEqualsExpected(distance, expected);
 });
