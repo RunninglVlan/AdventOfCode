@@ -3,7 +3,7 @@
 
 using System.Diagnostics;
 
-// https://everybody.codes/event/2026/quests/16
+// https://adventofcode.com/2015/day/1
 Test.Run((notes, part, expected) => {
     int result = part switch {
         1 => FinalFloor(notes),
