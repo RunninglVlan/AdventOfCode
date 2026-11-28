@@ -5,10 +5,7 @@ using System.Diagnostics;
 
 // https://adventofcode.com/2015/day/1
 Test.Run((notes, part, expected) => {
-    int result = part switch {
-        1 => FinalFloor(notes),
-        _ => BasementInstruction(notes)
-    };
+    int result = part == 1 ? FinalFloor(notes) : BasementInstruction(notes);
     Assert.ActualEqualsExpected(result, expected);
 });
 return;
