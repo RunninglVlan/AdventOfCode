@@ -7,7 +7,7 @@ Test.Run((notes, part, expected) => {
     int[] digits = [.. notes.Select(it => (int)char.GetNumericValue(it))];
     for (var i = 0; i < digits.Length; i++) {
         int current = digits[i];
-        int next = i < digits.Length - 1 ? digits[i + 1] : digits[0];
+        int next = digits[(i + 1) % digits.Length];
         if (current == next) {
             sum += current;
         }
