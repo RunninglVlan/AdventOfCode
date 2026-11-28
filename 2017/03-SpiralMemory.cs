@@ -7,16 +7,12 @@ Test.Run((notes, part, expected) => {
     int target = int.Parse(notes);
     var current = Point.ZERO;
     var direction = Point.RIGHT;
-    HashSet<Point> visited = [current];
-    while (visited.Count < target) {
+    HashSet<Point> spiralGrid = [current];
+    while (spiralGrid.Count < target) {
         current += direction;
-        visited.Add(current);
-        while (true) {
-            var leftDirection = Point.TurnLeft(direction);
-            if (visited.Contains(current + leftDirection)) {
-                break;
-            }
-            direction = leftDirection;
+        spiralGrid.Add(current);
+        while (!spiralGrid.Contains(current + Point.TurnLeft(direction))) {
+            direction = Point.TurnLeft(direction);
         }
     }
     int distance = Point.ManhattanDistance(current, Point.ZERO);
