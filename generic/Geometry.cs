@@ -1,6 +1,7 @@
 ﻿readonly record struct Point(int X, int Y) {
     public static readonly Point ZERO = new(0, 0);
     public static readonly Point UP = new(0, 1);
+    public static readonly Point RIGHT = new(1, 0);
 
     public static Point TurnLeft(Point direction) => new(-direction.Y, direction.X);
     public static Point TurnRight(Point direction) => new(direction.Y, -direction.X);
