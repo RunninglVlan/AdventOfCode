@@ -4,11 +4,11 @@
 
 // https://adventofcode.com/2015/day/3
 Test.Run((notes, part, expected) => {
-    int result = part switch {
+    int housesVisited = part switch {
         1 => DeliverPresents(notes),
         _ => DeliverPresentsWithRobo(notes)
     };
-    Assert.ActualEqualsExpected(result, expected);
+    Assert.ActualEqualsExpected(housesVisited, expected);
 });
 return;
 
