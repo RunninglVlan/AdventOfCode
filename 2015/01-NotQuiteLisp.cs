@@ -13,16 +13,18 @@ Test.Run((notes, part, expected) => {
 });
 return;
 
-int FinalFloor(string instructions) => instructions.Sum(it => it == '(' ? +1 : -1);
+int FinalFloor(string instructions) => instructions.Sum(GoToNextFloor);
 
 int BasementInstruction(string instructions) {
     var floor = 0;
     for (var position = 1; position <= instructions.Length; position++) {
         char instruction = instructions[position - 1];
-        floor += instruction == '(' ? +1 : -1;
+        floor += GoToNextFloor(instruction);
         if (floor == -1) {
             return position;
         }
     }
     throw new UnreachableException();
 }
+
+int GoToNextFloor(char instruction) => instruction == '(' ? +1 : -1;
