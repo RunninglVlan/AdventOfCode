@@ -7,7 +7,7 @@ Test.Run((notes, part, expected) => {
     string[] instructions = notes.Split(", ");
     var destination = part switch {
         1 => FollowToTarget(instructions),
-        _ => Point.ZERO
+        _ => StopAtLocationVisitedTwice(instructions)
     };
     int distance = Point.ManhattanDistance(destination, Point.ZERO);
     Assert.ActualEqualsExpected(distance, expected);
@@ -18,7 +18,7 @@ Point FollowToTarget(string[] instructions) {
     var current = Point.ZERO;
     var direction = Point.UP;
     foreach (string instruction in instructions) {
-        direction = instruction[0] == 'L' ? Point.TurnLeft(direction) : Point.TurnRight(direction);
+        direction = Turn(direction, instruction[0]);
         int times = int.Parse(instruction[1..]);
         for (var _ = 0; _ < times; _++) {
             current += direction;
@@ -26,3 +26,22 @@ Point FollowToTarget(string[] instructions) {
     }
     return current;
 }
+
+Point StopAtLocationVisitedTwice(string[] instructions) {
+    var current = Point.ZERO;
+    HashSet<Point> visited = [current];
+    var direction = Point.UP;
+    foreach (string instruction in instructions) {
+        direction = Turn(direction, instruction[0]);
+        int times = int.Parse(instruction[1..]);
+        for (var _ = 0; _ < times; _++) {
+            current += direction;
+            if (!visited.Add(current)) {
+                return current;
+            }
+        }
+    }
+    return current;
+}
+
+Point Turn(Point direction, char d) => d == 'L' ? Point.TurnLeft(direction) : Point.TurnRight(direction);
