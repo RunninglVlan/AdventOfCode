@@ -2,6 +2,7 @@
 #:include ../generic/Test.cs
 
 // https://everybody.codes/event/2026/quests/16
-Test.Run((notes, part, expected) => {
-    Assert.ActualEqualsExpected(0, expected);
+Test.Run((instructions, part, expected) => {
+    int floor = instructions.Sum(it => it == '(' ? +1 : -1);
+    Assert.ActualEqualsExpected(floor, expected);
 });
