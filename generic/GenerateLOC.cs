@@ -65,15 +65,18 @@ void GenerateReadme(string folder, int year) {
 
     table.AppendLine("### Lines of code");
     table.AppendLine();
-    // Markdown requires a header row; it stays empty because every cell carries its own day number.
-    table.AppendLine($"|{string.Concat(Enumerable.Repeat("   |", daysPerRow))}");
+    string[] rows = Enumerable.Range(1, dayCount)
+            .Chunk(daysPerRow)
+            .Select(rowDays => rowDays
+                    .Select(day => CellFor(day, locByDay, orderedLocs))
+                    .Concat(Enumerable.Repeat("", daysPerRow - rowDays.Length)))
+            .Select(cells => $"| {string.Join(" | ", cells)} |")
+            .ToArray();
+    // Markdown requires a header row, so the first row of days serves as one.
+    table.AppendLine(rows[0]);
     table.AppendLine($"|{string.Concat(Enumerable.Repeat(":---:|", daysPerRow))}");
-
-    foreach (int[] rowDays in Enumerable.Range(1, dayCount).Chunk(daysPerRow)) {
-        var cells = rowDays
-                .Select(day => CellFor(day, locByDay, orderedLocs))
-                .Concat(Enumerable.Repeat("", daysPerRow - rowDays.Length));
-        table.AppendLine($"| {string.Join(" | ", cells)} |");
+    foreach (string row in rows.Skip(1)) {
+        table.AppendLine(row);
     }
 
     table.AppendLine();
