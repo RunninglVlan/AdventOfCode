@@ -28,36 +28,6 @@ Part One
 
 438
 
-Part Two Example 1
-2
-1
-
-1
-
-Part Two Example 2
-2
-2
-
-1
-
-Part Two Example 3
-2
-3
-
-2
-
-Part Two Example 4
-2
-4
-
-4
-
-Part Two Example 5
-2
-5
-
-5
-
 Part Two
 2
 265149

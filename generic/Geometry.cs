@@ -1,7 +1,18 @@
 ﻿readonly record struct Point(int X, int Y) {
     public static readonly Point ZERO = new(0, 0);
     public static readonly Point UP = new(0, 1);
+    static readonly Point DOWN = new(0, -1);
+    static readonly Point LEFT = new(-1, 0);
     public static readonly Point RIGHT = new(1, 0);
+    static readonly Point TOP_LEFT = new(-1, 1);
+    static readonly Point TOP_RIGHT = new(1, 1);
+    static readonly Point BOTTOM_LEFT = new(-1, -1);
+    static readonly Point BOTTOM_RIGHT = new(1, -1);
+
+    public static Point[] Directions8 { get; } = [
+        RIGHT, LEFT, UP, DOWN,
+        TOP_RIGHT, TOP_LEFT, BOTTOM_RIGHT, BOTTOM_LEFT
+    ];
 
     public static Point TurnLeft(Point direction) => new(-direction.Y, direction.X);
     public static Point TurnRight(Point direction) => new(direction.Y, -direction.X);
