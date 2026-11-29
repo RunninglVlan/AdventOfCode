@@ -1,11 +1,42 @@
 ### Lines of code
 
-| **Day 1**<br>26 | **Day 2**<br>— | **Day 3**<br>— | **Day 4**<br>— | **Day 5**<br>— |
-|:---:|:---:|:---:|:---:|:---:|
-| **Day 6**<br>— | **Day 7**<br>— | **Day 8**<br>— | **Day 9**<br>— | **Day 10**<br>— |
-| **Day 11**<br>— | **Day 12**<br>— | **Day 13**<br>— | **Day 14**<br>— | **Day 15**<br>— |
-| **Day 16**<br>— | **Day 17**<br>— | **Day 18**<br>— | **Day 19**<br>— | **Day 20**<br>— |
-| **Day 21**<br>— | **Day 22**<br>— | **Day 23**<br>— | **Day 24**<br>— | **Day 25**<br>— |
+<table>
+  <tr>
+    <td align="center"><b>Day 1</b><br>26</td>
+    <td align="center"><b>Day 2</b><br>—</td>
+    <td align="center"><b>Day 3</b><br>—</td>
+    <td align="center"><b>Day 4</b><br>—</td>
+    <td align="center"><b>Day 5</b><br>—</td>
+  </tr>
+  <tr>
+    <td align="center"><b>Day 6</b><br>—</td>
+    <td align="center"><b>Day 7</b><br>—</td>
+    <td align="center"><b>Day 8</b><br>—</td>
+    <td align="center"><b>Day 9</b><br>—</td>
+    <td align="center"><b>Day 10</b><br>—</td>
+  </tr>
+  <tr>
+    <td align="center"><b>Day 11</b><br>—</td>
+    <td align="center"><b>Day 12</b><br>—</td>
+    <td align="center"><b>Day 13</b><br>—</td>
+    <td align="center"><b>Day 14</b><br>—</td>
+    <td align="center"><b>Day 15</b><br>—</td>
+  </tr>
+  <tr>
+    <td align="center"><b>Day 16</b><br>—</td>
+    <td align="center"><b>Day 17</b><br>—</td>
+    <td align="center"><b>Day 18</b><br>—</td>
+    <td align="center"><b>Day 19</b><br>—</td>
+    <td align="center"><b>Day 20</b><br>—</td>
+  </tr>
+  <tr>
+    <td align="center"><b>Day 21</b><br>—</td>
+    <td align="center"><b>Day 22</b><br>—</td>
+    <td align="center"><b>Day 23</b><br>—</td>
+    <td align="center"><b>Day 24</b><br>—</td>
+    <td align="center"><b>Day 25</b><br>—</td>
+  </tr>
+</table>
 
 **Total:** 26 LOC · **Days:** 1/25
 

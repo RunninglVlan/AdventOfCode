@@ -1,7 +1,7 @@
 ﻿// Initially generated with the help of Claude AI.
 //
 // Writes a README.md into every Advent of Code year folder, with a calendar-like
-// Markdown table of the solution LOC of every day.
+// HTML table of the solution LOC of every day.
 // LOC excludes blank lines and lines whose first non-whitespace characters are //.
 //
 // Usage:
@@ -65,19 +65,16 @@ void GenerateReadme(string folder, int year) {
 
     table.AppendLine("### Lines of code");
     table.AppendLine();
-    string[] rows = Enumerable.Range(1, dayCount)
-            .Chunk(daysPerRow)
-            .Select(rowDays => rowDays
-                    .Select(day => CellFor(day, locByDay, orderedLocs))
-                    .Concat(Enumerable.Repeat("", daysPerRow - rowDays.Length)))
-            .Select(cells => $"| {string.Join(" | ", cells)} |")
-            .ToArray();
-    // Markdown requires a header row, so the first row of days serves as one.
-    table.AppendLine(rows[0]);
-    table.AppendLine($"|{string.Concat(Enumerable.Repeat(":---:|", daysPerRow))}");
-    foreach (string row in rows.Skip(1)) {
-        table.AppendLine(row);
+    // HTML, because a Markdown table can't do without a header row.
+    table.AppendLine("<table>");
+    foreach (int[] rowDays in Enumerable.Range(1, dayCount).Chunk(daysPerRow)) {
+        table.AppendLine("  <tr>");
+        foreach (int day in rowDays) {
+            table.AppendLine($"    <td align=\"center\">{CellFor(day, locByDay, orderedLocs)}</td>");
+        }
+        table.AppendLine("  </tr>");
     }
+    table.AppendLine("</table>");
 
     table.AppendLine();
     table.AppendLine($"**Total:** {locByDay.Values.Sum()} LOC · **Days:** {locByDay.Count}/{dayCount}");
@@ -93,7 +90,7 @@ static string CellFor(int day, SortedDictionary<int, int> locByDay, List<int> or
     string value = locByDay.TryGetValue(day, out int loc)
             ? $"{MarkerFor(loc, orderedLocs)} {loc}".Trim()
             : "—";
-    return $"**Day {day}**<br>{value}";
+    return $"<b>Day {day}</b><br>{value}";
 }
 
 static int CountLinesOfCode(string path) =>
