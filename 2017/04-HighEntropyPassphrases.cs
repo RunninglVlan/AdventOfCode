@@ -14,7 +14,7 @@ return;
 [SuppressMessage("ReSharper", "SuggestVarOrType_BuiltInTypes")]
 bool IsValid(string passphrase, bool useAnagrams) {
     var words = passphrase.Split(' ')
-            .Select(word => useAnagrams ? new string(word.OrderBy(it => it).ToArray()) : word)
+            .Select(word => useAnagrams ? string.Concat(word.Order()) : word)
             .ToArray();
     HashSet<string> unique = [.. words];
     return words.Length == unique.Count;
