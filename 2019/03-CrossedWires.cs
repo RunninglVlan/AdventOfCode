@@ -8,15 +8,9 @@ Test.Run((input, part, expected) => {
     Move[][] wireMoves = [.. wires.Select(it => it.Split(',').Select(Move.From).ToArray())];
     var firstPath = ExpandPath(wireMoves.First());
     var intersections = ExpandPath(wireMoves.Last(), firstPath.ContainsKey);
-    int result;
-    if (part == 1) {
-        result = intersections.Keys.Select(it => Point.ManhattanDistance(it, Point.ZERO)).Min();
-    } else {
-        result = int.MaxValue;
-        foreach ((var point, int steps) in intersections) {
-            result = int.Min(result, steps + firstPath[point]);
-        }
-    }
+    int result = part == 1
+            ? intersections.Keys.Select(it => Point.ManhattanDistance(it, Point.ZERO)).Min()
+            : intersections.Select(it => it.Value + firstPath[it.Key]).Min();
     Assert.ActualEqualsExpected(result, expected);
 });
 return;
