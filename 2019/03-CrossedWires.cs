@@ -6,37 +6,27 @@
 Test.Run((input, part, expected) => {
     string[] wires = input.Split(Environment.NewLine);
     Move[][] wireMoves = [.. wires.Select(it => it.Split(',').Select(Move.From).ToArray())];
-    var firstPath = FirstPath(wireMoves.First());
-    var intersections = Intersections(wireMoves.Last(), firstPath);
+    var firstPath = ExpandPath(wireMoves.First(), (path, next) => path.Add(next));
+    var intersections = ExpandPath(wireMoves.Last(), (path, next) => {
+        if (firstPath.Contains(next)) {
+            path.Add(next);
+        }
+    });
     int closest = intersections.Select(it => Point.ManhattanDistance(it, Point.ZERO)).Min();
     Assert.ActualEqualsExpected(closest, expected);
 });
 return;
 
-HashSet<Point> FirstPath(Move[] moves) {
+HashSet<Point> ExpandPath(Move[] moves, Action<HashSet<Point>, Point> onNext) {
     HashSet<Point> path = [];
     var current = Point.ZERO;
     foreach (var move in moves) {
         for (var _ = 0; _ < move.Times; _++) {
             current += move.Direction;
-            path.Add(current);
+            onNext(path, current);
         }
     }
     return path;
-}
-
-HashSet<Point> Intersections(Move[] moves, HashSet<Point> firstPath) {
-    HashSet<Point> intersections = [];
-    var current = Point.ZERO;
-    foreach (var move in moves) {
-        for (var _ = 0; _ < move.Times; _++) {
-            current += move.Direction;
-            if (firstPath.Contains(current)) {
-                intersections.Add(current);
-            }
-        }
-    }
-    return intersections;
 }
 
 readonly record struct Move(Point Direction, int Times) {
