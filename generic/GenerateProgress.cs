@@ -15,7 +15,6 @@ using System.Text.RegularExpressions;
 
 const string root = "../";
 const int firstYear = 2015;
-const int progressBarWidth = 20;
 const int levelsPerLine = 13; // 25 days take two lines, 12 days take one
 
 // Everything is scanned before writing, so an invalid solution file leaves all READMEs untouched.
@@ -78,19 +77,15 @@ YearProgress ScanYear(int year) {
 
 void WriteRootReadme() {
     int solved = years.Sum(year => year.SolvedCount);
-    int total = years.Sum(year => year.DayCount);
     int completedYears = years.Count(year => year.IsComplete);
-    // Both are rounded down, so they only look full when everything is solved.
-    int filled = solved * progressBarWidth / total;
-    int percent = solved * 100 / total;
     var readme = new StringBuilder();
 
-    // <br> keeps the lines of the quote apart.
-    readme.AppendLine("> 🎄 **Advent of Code**<br>");
-    readme.AppendLine(
-            $"> **{solved}/{total}** days solved · 🏆 **{completedYears}** {(completedYears == 1 ? "year" : "years")} completed<br>");
-    readme.AppendLine(
-            $"> `{new string('█', filled)}{new string('░', progressBarWidth - filled)}` {percent}%");
+    string summary = $"> 🎄 **Advent of Code** · **{solved}** {(solved == 1 ? "day" : "days")} solved";
+    // Completed years are only mentioned once there is something to show off.
+    if (completedYears > 0) {
+        summary += $" · 🏆 **{completedYears}** {(completedYears == 1 ? "year" : "years")} completed";
+    }
+    readme.AppendLine(summary);
     readme.AppendLine();
     readme.AppendLine("| Year | Progress | Days | 🏆 |");
     readme.AppendLine("|---|---|---:|:---:|");
@@ -107,7 +102,7 @@ void WriteRootReadme() {
     }
 
     File.WriteAllText(Path.Combine(root, "README.md"), readme.ToString());
-    Console.WriteLine($"Root: wrote README.md ({solved}/{total} days)");
+    Console.WriteLine($"Root: wrote README.md ({solved} days)");
 }
 
 void WriteYearReadme(YearProgress year) {
@@ -167,6 +162,7 @@ static string MarkerFor<T>(T value, List<T> orderedValues) where T : IComparable
 record YearProgress(int Year, SortedDictionary<int, int> LocByDay) {
     // Events have 25 days up to 2024, and 12 days since 2025.
     public int DayCount => Year >= 2025 ? 12 : 25;
+
     // 12 days make a 4x3 grid, 25 days make a 5x5 grid.
     public int DaysPerRow => DayCount == 12 ? 4 : 5;
     public int SolvedCount => LocByDay.Count;

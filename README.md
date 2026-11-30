@@ -1,6 +1,4 @@
-> 🎄 **Advent of Code**<br>
-> **9/100** days solved · 🏆 **0** years completed<br>
-> `█░░░░░░░░░░░░░░░░░░░` 9%
+> 🎄 **Advent of Code** · **9** days solved
 
 | Year | Progress | Days | 🏆 |
 |---|---|---:|:---:|
