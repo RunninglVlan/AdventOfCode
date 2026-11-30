@@ -16,6 +16,7 @@ using System.Text.RegularExpressions;
 const string root = "../";
 const int firstYear = 2015;
 const int progressBarWidth = 20;
+const int levelsPerLine = 13; // 25 days take two lines, 12 days take one
 
 // Everything is scanned before writing, so an invalid solution file leaves all READMEs untouched.
 var years = ScanYears();
@@ -97,8 +98,10 @@ void WriteRootReadme() {
     foreach (var year in Enumerable.Reverse(years)) {
         // Only years with solutions have a README worth linking to.
         string yearCell = year.SolvedCount > 0 ? $"[{year.Year}]({year.Year}/)" : $"{year.Year}";
-        string levels = string.Concat(Enumerable.Range(1, year.DayCount)
-                .Select(day => year.LocByDay.ContainsKey(day) ? "🟩" : "⬛"));
+        string levels = string.Join("<br>", Enumerable.Range(1, year.DayCount)
+                .Select(day => year.LocByDay.ContainsKey(day) ? "🟩" : "⬛")
+                .Chunk(levelsPerLine)
+                .Select(row => string.Concat(row)));
         string trophy = year.IsComplete ? "🏆" : "";
         readme.AppendLine($"| {yearCell} | {levels} | {year.SolvedCount}/{year.DayCount} | {trophy} |");
     }
@@ -108,8 +111,6 @@ void WriteRootReadme() {
 }
 
 void WriteYearReadme(YearProgress year) {
-    // 12 days make a 4x3 grid, 25 days make a 5x5 grid.
-    int daysPerRow = year.DayCount == 12 ? 4 : 5;
     var locByDay = year.LocByDay;
 
     var orderedLocs = locByDay.Values.OrderBy(loc => loc).ToList();
@@ -119,7 +120,7 @@ void WriteYearReadme(YearProgress year) {
     table.AppendLine();
     // HTML, because a Markdown table can't do without a header row.
     table.AppendLine("<table>");
-    foreach (int[] rowDays in Enumerable.Range(1, year.DayCount).Chunk(daysPerRow)) {
+    foreach (int[] rowDays in Enumerable.Range(1, year.DayCount).Chunk(year.DaysPerRow)) {
         table.AppendLine("  <tr>");
         foreach (int day in rowDays) {
             table.AppendLine($"    <td align=\"center\">{CellFor(day, locByDay, orderedLocs)}</td>");
@@ -166,6 +167,8 @@ static string MarkerFor<T>(T value, List<T> orderedValues) where T : IComparable
 record YearProgress(int Year, SortedDictionary<int, int> LocByDay) {
     // Events have 25 days up to 2024, and 12 days since 2025.
     public int DayCount => Year >= 2025 ? 12 : 25;
+    // 12 days make a 4x3 grid, 25 days make a 5x5 grid.
+    public int DaysPerRow => DayCount == 12 ? 4 : 5;
     public int SolvedCount => LocByDay.Count;
     public bool IsComplete => SolvedCount == DayCount;
 }
