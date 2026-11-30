@@ -9,6 +9,17 @@ Test.Run((program, part, expected) => {
         result = computer.Run(program);
     } else if (part == 1) {
         result = computer.Run(program, 12, 2);
+    } else {
+        noun: for (var noun = 0; noun <= 99; noun++) {
+            for (var verb = 0; verb <= 99; verb++) {
+                result = computer.Run(program, noun, verb);
+                if (result != 19690720) {
+                    continue;
+                }
+                result = 100 * noun + verb;
+                break noun;
+            }
+        }
     }
     Assert.ActualEqualsExpected(result, expected);
 });
