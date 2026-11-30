@@ -4,7 +4,12 @@
 // https://adventofcode.com/2019/day/2
 Test.Run((program, part, expected) => {
     var computer = new IntcodeComputer();
-    int result = computer.Run(program);
+    var result = 0;
+    if (part == 0) {
+        result = computer.Run(program);
+    } else if (part == 1) {
+        result = computer.Run(program, 12, 2);
+    }
     Assert.ActualEqualsExpected(result, expected);
 });
 
@@ -16,8 +21,14 @@ class IntcodeComputer {
         { 2, new Multiply() },
     };
 
-    public int Run(string program) {
+    public int Run(string program, int? value1 = null, int? value2 = null) {
         int[] memory = [.. program.Split(',').Select(int.Parse)];
+        if (value1.HasValue) {
+            memory[1] = value1.Value;
+        }
+        if (value2.HasValue) {
+            memory[2] = value2.Value;
+        }
         var pointer = 0;
         while (memory[pointer] != HALT) {
             int opcode = memory[pointer];
