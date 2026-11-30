@@ -6,24 +6,22 @@
 Test.Run((input, part, expected) => {
     string[] wires = input.Split(Environment.NewLine);
     Move[][] wireMoves = [.. wires.Select(it => it.Split(',').Select(Move.From).ToArray())];
-    var firstPath = ExpandPath(wireMoves.First(), (path, next) => path.Add(next));
-    var intersections = ExpandPath(wireMoves.Last(), (path, next) => {
-        if (firstPath.Contains(next)) {
-            path.Add(next);
-        }
-    });
+    var firstPath = ExpandPath(wireMoves.First());
+    var intersections = ExpandPath(wireMoves.Last(), firstPath.Contains);
     int closest = intersections.Select(it => Point.ManhattanDistance(it, Point.ZERO)).Min();
     Assert.ActualEqualsExpected(closest, expected);
 });
 return;
 
-HashSet<Point> ExpandPath(Move[] moves, Action<HashSet<Point>, Point> onNext) {
+HashSet<Point> ExpandPath(Move[] moves, Predicate<Point>? validate = null) {
     HashSet<Point> path = [];
     var current = Point.ZERO;
     foreach (var move in moves) {
         for (var _ = 0; _ < move.Times; _++) {
             current += move.Direction;
-            onNext(path, current);
+            if (validate == null || validate(current)) {
+                path.Add(current);
+            }
         }
     }
     return path;
