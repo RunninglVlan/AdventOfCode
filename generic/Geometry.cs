@@ -30,11 +30,23 @@ static class Screen {
     static readonly Point LEFT = new(-1, 0);
     static readonly Point RIGHT = new(1, 0);
 
-    public static Point ParseDirection(char direction) => direction switch {
+    public static Point ParseDirection(char direction, bool arrows = true) => arrows
+            ? ParseArrowDirection(direction)
+            : ParseLetterDirection(direction);
+
+    static Point ParseArrowDirection(char direction) => direction switch {
         '>' => RIGHT,
         '<' => LEFT,
         '^' => UP,
         'v' => DOWN,
+        _ => throw new ArgumentOutOfRangeException(nameof(direction), $"Unexpected: {direction}")
+    };
+
+    static Point ParseLetterDirection(char direction) => direction switch {
+        'R' => RIGHT,
+        'L' => LEFT,
+        'U' => UP,
+        'D' => DOWN,
         _ => throw new ArgumentOutOfRangeException(nameof(direction), $"Unexpected: {direction}")
     };
 }
