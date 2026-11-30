@@ -2,8 +2,8 @@
 
 <table>
   <tr>
-    <td align="center"><b>Day 1</b><br>15</td>
-    <td align="center"><b>Day 2</b><br>—</td>
+    <td align="center"><b>Day 1</b><br>🟢 15</td>
+    <td align="center"><b>Day 2</b><br>🔴 63</td>
     <td align="center"><b>Day 3</b><br>—</td>
     <td align="center"><b>Day 4</b><br>—</td>
     <td align="center"><b>Day 5</b><br>—</td>
@@ -38,6 +38,6 @@
   </tr>
 </table>
 
-**Total:** 15 LOC · **Days:** 1/25
+**Total:** 78 LOC · **Days:** 2/25
 
 🟢 lowest · 🟡 · 🟠 · 🔴 highest (colors show relative rank across days)
