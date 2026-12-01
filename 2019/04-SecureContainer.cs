@@ -16,16 +16,16 @@ return;
 
 bool IsValid(string password) {
     var hasDouble = false;
-    var increases = true;
     for (var i = 0; i < password.Length - 1; i++) {
         char current = password[i];
         char next = password[i + 1];
         if (current == next) {
             hasDouble = true;
         }
-        if (current > next) {
-            increases = false;
+        bool doesNotIncrease = current > next;
+        if (doesNotIncrease) {
+            return false;
         }
     }
-    return hasDouble && increases;
+    return hasDouble;
 }
