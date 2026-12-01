@@ -6,7 +6,7 @@ Test.Run((input, part, expected) => {
     int[] range = [.. input.Split('-').Select(int.Parse)];
     var count = 0;
     for (int number = range.First(); number <= range.Last(); number++) {
-        if (IsValid(number.ToString())) {
+        if (IsValid(number.ToString(), part == 2)) {
             count++;
         }
     }
@@ -14,18 +14,25 @@ Test.Run((input, part, expected) => {
 });
 return;
 
-bool IsValid(string password) {
+bool IsValid(string password, bool checkTriple) {
     var hasDouble = false;
-    for (var i = 0; i < password.Length - 1; i++) {
-        char current = password[i];
-        char next = password[i + 1];
-        if (current == next) {
+    var previous = '\0';
+    var matchingLength = 0;
+    foreach (char current in password) {
+        if (previous == current) {
             hasDouble = true;
+            matchingLength++;
+        } else {
+            if (checkTriple && matchingLength == 3) {
+                return false;
+            }
+            matchingLength = 1;
         }
-        bool doesNotIncrease = current > next;
-        if (doesNotIncrease) {
+        bool increases = previous <= current;
+        if (!increases) {
             return false;
         }
+        previous = current;
     }
-    return hasDouble;
+    return (!checkTriple || matchingLength != 3) && hasDouble;
 }
