@@ -44,9 +44,7 @@ List<YearProgress> ScanYears() {
         throw new InvalidOperationException($"No year folders found in {Path.GetFullPath(root)}");
     }
 
-    return Enumerable.Range(firstYear, folderYears.Max() - firstYear + 1)
-            .Select(ScanYear)
-            .ToList();
+    return [.. folderYears.Select(ScanYear)];
 }
 
 YearProgress ScanYear(int year) {
