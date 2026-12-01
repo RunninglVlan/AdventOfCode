@@ -14,19 +14,14 @@ Test.Run((input, part, expected) => {
 });
 return;
 
-bool IsValid(string password, bool checkTriple) {
-    var hasDouble = false;
+bool IsValid(string password, bool checkTriple = false) {
     var previous = '\0';
-    var matchingLength = 0;
+    List<int> matchingLengths = [];
     foreach (char current in password) {
         if (previous == current) {
-            hasDouble = true;
-            matchingLength++;
+            matchingLengths[^1]++;
         } else {
-            if (checkTriple && matchingLength == 3) {
-                return false;
-            }
-            matchingLength = 1;
+            matchingLengths.Add(1);
         }
         bool increases = previous <= current;
         if (!increases) {
@@ -34,5 +29,5 @@ bool IsValid(string password, bool checkTriple) {
         }
         previous = current;
     }
-    return (!checkTriple || matchingLength != 3) && hasDouble;
+    return !checkTriple ? matchingLengths.Any(it => it >= 2) : matchingLengths.Any(it => it == 2);
 }
