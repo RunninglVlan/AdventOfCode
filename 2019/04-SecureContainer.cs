@@ -14,7 +14,7 @@ Test.Run((input, part, expected) => {
 });
 return;
 
-bool IsValid(string password, bool checkTriple = false) {
+bool IsValid(string password, bool exactDoubleMatch) {
     var previous = '\0';
     List<int> matchingLengths = [];
     foreach (char current in password) {
@@ -29,5 +29,5 @@ bool IsValid(string password, bool checkTriple = false) {
         }
         previous = current;
     }
-    return !checkTriple ? matchingLengths.Any(it => it >= 2) : matchingLengths.Any(it => it == 2);
+    return matchingLengths.Any(exactDoubleMatch ? it => it == 2 : it => it >= 2);
 }
