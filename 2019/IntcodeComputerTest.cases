@@ -1,112 +1,112 @@
-﻿Day 2 Example: Add + Multiply
+﻿Day 2: Add + Multiply
 0
 1,9,10,3,2,3,11,0,99,30,40,50
 
 3500
 
-Day 2 Example: Add
+Day 2: Add
 0
 1,0,0,0,99
 
 2
 
-Day 2 Example: Multiply
+Day 2: Multiply
 0
 2,5,0,0,99,3
 
 6
 
-Day 2 Example: Multiply 2
+Day 2: Multiply 2
 0
 2,4,4,0,99,0
 
 9801
 
-Day 2 Example: Add + Multiply
+Day 2: Add + Multiply
 0
 1,1,1,4,99,5,6,0,99
 
 30
 
-Day 5 Example: Parameter Modes
+Day 5: Parameter Modes
 0
 1002,4,3,4,33
 
 1002
 
-Day 5 Example: Negative
+Day 5: Negative
 0
 1101,100,-1,4,0
 
 1101
 
-Day 5 Example: Equals, Position Mode - True
+Day 5: Equals, Position Mode - True
 81
 3,9,8,9,10,9,4,9,99,-1,8
 
 1
 
-Day 5 Example: Equals, Position Mode - False
+Day 5: Equals, Position Mode - False
 71
 3,9,8,9,10,9,4,9,99,-1,8
 
 0
 
-Day 5 Example: Less Than, Position Mode - True
+Day 5: Less Than, Position Mode - True
 71
 3,9,7,9,10,9,4,9,99,-1,8
 
 1
 
-Day 5 Example: Less Than, Position Mode - False
+Day 5: Less Than, Position Mode - False
 81
 3,9,7,9,10,9,4,9,99,-1,8
 
 0
 
-Day 5 Example: Equals, Immediate Mode - True
+Day 5: Equals, Immediate Mode - True
 81
 3,3,1108,-1,8,3,4,3,99
 
 1
 
-Day 5 Example: Equals, Immediate Mode - False
+Day 5: Equals, Immediate Mode - False
 71
 3,3,1108,-1,8,3,4,3,99
 
 0
 
-Day 5 Example: Less Than, Immediate Mode - True
+Day 5: Less Than, Immediate Mode - True
 71
 3,3,1107,-1,8,3,4,3,99
 
 1
 
-Day 5 Example: Less Than, Immediate Mode - False
+Day 5: Less Than, Immediate Mode - False
 81
 3,3,1107,-1,8,3,4,3,99
 
 0
 
-Day 5 Example: Jump If Zero, Position Mode - True
+Day 5: Jump If Zero, Position Mode - True
 01
 3,12,6,12,15,1,13,14,13,4,13,99,-1,0,1,9
 
 0
 
-Day 5 Example: Jump If Zero, Position Mode - False
+Day 5: Jump If Zero, Position Mode - False
 11
 3,12,6,12,15,1,13,14,13,4,13,99,-1,0,1,9
 
 1
 
-Day 5 Example: Jump If Zero, Immediate Mode - True
+Day 5: Jump If Zero, Immediate Mode - True
 01
 3,3,1105,-1,9,1101,0,0,12,4,12,99,1
 
 0
 
-Day 5 Example: Jump If Zero, Immediate Mode - False
+Day 5: Jump If Zero, Immediate Mode - False
 11
 3,3,1105,-1,9,1101,0,0,12,4,12,99,1
 
