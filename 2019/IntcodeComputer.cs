@@ -6,10 +6,14 @@
         { 2, new Multiply() },
         { 3, new ReadConsole() },
         { 4, new WriteConsole() },
+        { 5, new JumpIfTrue() },
+        { 6, new JumpIfFalse() },
+        { 7, new LessThan() },
+        { 8, new Equals() }
     };
 
     public int[] Memory { get; private set; } = null!;
-    int pointer;
+    public int Pointer { get; set; }
 
     public int Run(string program, int? value1 = null, int? value2 = null) {
         Memory = [.. program.Split(',').Select(int.Parse)];
@@ -19,8 +23,8 @@
         if (value2.HasValue) {
             Memory[2] = value2.Value;
         }
-        pointer = 0;
-        while (Memory[pointer] != HALT) {
+        Pointer = 0;
+        while (Memory[Pointer] != HALT) {
             int next = ReadNext();
             int opcode = next % 100;
             if (!INSTRUCTIONS.TryGetValue(opcode, out var instruction)) {
@@ -32,7 +36,7 @@
         return Memory[0];
     }
 
-    public int ReadNext() => Memory[pointer++];
+    public int ReadNext() => Memory[Pointer++];
 
     public int ReadNext(ref int parameterModes) {
         int mode = parameterModes % 10;
@@ -81,5 +85,43 @@ class WriteConsole : IInstruction {
     void IInstruction.Execute(IntcodeComputer computer, ref int parameterModes) {
         int value = computer.ReadNext(ref parameterModes);
         Console.WriteLine(value);
+    }
+}
+
+class JumpIfTrue : IInstruction {
+    void IInstruction.Execute(IntcodeComputer computer, ref int parameterModes) {
+        int jump = computer.ReadNext(ref parameterModes);
+        int result = computer.ReadNext(ref parameterModes);
+        if (jump != 0) {
+            computer.Pointer = result;
+        }
+    }
+}
+
+class JumpIfFalse : IInstruction {
+    void IInstruction.Execute(IntcodeComputer computer, ref int parameterModes) {
+        int jump = computer.ReadNext(ref parameterModes);
+        int result = computer.ReadNext(ref parameterModes);
+        if (jump == 0) {
+            computer.Pointer = result;
+        }
+    }
+}
+
+class LessThan : IInstruction {
+    void IInstruction.Execute(IntcodeComputer computer, ref int parameterModes) {
+        int a = computer.ReadNext(ref parameterModes);
+        int b = computer.ReadNext(ref parameterModes);
+        int result = computer.ReadNext();
+        computer.Memory[result] = a < b ? 1 : 0;
+    }
+}
+
+class Equals : IInstruction {
+    void IInstruction.Execute(IntcodeComputer computer, ref int parameterModes) {
+        int a = computer.ReadNext(ref parameterModes);
+        int b = computer.ReadNext(ref parameterModes);
+        int result = computer.ReadNext();
+        computer.Memory[result] = a == b ? 1 : 0;
     }
 }
