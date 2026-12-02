@@ -37,8 +37,8 @@
     public int ReadNext(ref int parameterModes) {
         int mode = parameterModes % 10;
         parameterModes /= 10;
-        int value = Memory[pointer++];
-        return mode == ParameterModes.POSITION ? Memory[value] : value;
+        int next = ReadNext();
+        return mode == ParameterModes.POSITION ? Memory[next] : next;
     }
 }
 
