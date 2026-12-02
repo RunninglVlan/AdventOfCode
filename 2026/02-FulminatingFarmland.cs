@@ -4,9 +4,10 @@
 const string waypoints = "roygbv";
 const string waypointsByDistance = "rvbgyo";
 // https://adventofcode.com/2026/day/2
-Test.Run((program, part, expected) => {
+Test.Run((input, part, expected) => {
+    var program = input.AsEnumerable();
     if (part == 2) {
-        program = SortByDistance(program);
+        program = program.OrderBy(waypointsByDistance.IndexOf);
     }
     var current = 0;
     var distance = 0;
@@ -18,13 +19,3 @@ Test.Run((program, part, expected) => {
     }
     Assert.ActualEqualsExpected(distance, expected);
 });
-return;
-
-string SortByDistance(string program) {
-    var frequencies = program.CountBy(it => it).ToDictionary(it => it.Key, it => it.Value);
-    program = waypointsByDistance.Aggregate(string.Empty, (result, color) => {
-        int count = frequencies.GetValueOrDefault(color, 0);
-        return result + new string(color, count);
-    });
-    return program;
-}
