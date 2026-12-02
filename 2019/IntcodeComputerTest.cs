@@ -7,8 +7,9 @@ var computer = new IntcodeComputer();
 Test.Run((program, part, expected) => {
     var consoleOut = Console.Out;
     StringWriter? stringOut = null;
-    if (part > 0) {
-        Console.SetIn(new StringReader(part.ToString()));
+    if (part % 10 > 0) {
+        int input = part / 10;
+        Console.SetIn(new StringReader(input.ToString()));
         stringOut = new StringWriter();
         Console.SetOut(stringOut);
     }
