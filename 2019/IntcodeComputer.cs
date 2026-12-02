@@ -20,39 +20,54 @@
         }
         pointer = 0;
         while (Memory[pointer] != HALT) {
-            int opcode = ReadNext() % 100;
+            int next = ReadNext();
+            int opcode = next % 100;
             if (!INSTRUCTIONS.TryGetValue(opcode, out var instruction)) {
                 throw new NotImplementedException($"Unknown opcode: {opcode}");
             }
-            instruction.Execute(this);
+            int parameterModes = next / 100;
+            instruction.Execute(this, ref parameterModes);
         }
         Test.Log(string.Join(',', Memory));
         return Memory[0];
     }
 
     public int ReadNext() => Memory[pointer++];
+
+    public int ReadNext(ref int parameterModes) {
+        int mode = parameterModes % 10;
+        parameterModes /= 10;
+        int value = Memory[pointer++];
+        return mode == ParameterModes.POSITION ? Memory[value] : value;
+    }
+}
+
+// todo: use enum later?
+static class ParameterModes {
+    public const int POSITION = 0;
+    public const int IMMEDIATE = 1;
 }
 
 interface IInstruction {
-    void Execute(IntcodeComputer computer);
+    void Execute(IntcodeComputer computer, ref int parameterModes);
 }
 
 class Add : IInstruction {
-    void IInstruction.Execute(IntcodeComputer computer) {
-        int a = computer.ReadNext();
-        int b = computer.ReadNext();
+    void IInstruction.Execute(IntcodeComputer computer, ref int parameterModes) {
+        int a = computer.ReadNext(ref parameterModes);
+        int b = computer.ReadNext(ref parameterModes);
         int result = computer.ReadNext();
-        computer.Memory[result] = computer.Memory[a] + computer.Memory[b];
+        computer.Memory[result] = a + b;
         Test.Log((computer.Memory[result], "Add"), 1);
     }
 }
 
 class Multiply : IInstruction {
-    void IInstruction.Execute(IntcodeComputer computer) {
-        int a = computer.ReadNext();
-        int b = computer.ReadNext();
+    void IInstruction.Execute(IntcodeComputer computer, ref int parameterModes) {
+        int a = computer.ReadNext(ref parameterModes);
+        int b = computer.ReadNext(ref parameterModes);
         int result = computer.ReadNext();
-        computer.Memory[result] = computer.Memory[a] * computer.Memory[b];
+        computer.Memory[result] = a * b;
         Test.Log((computer.Memory[result], "Multiply"), 1);
     }
 }
