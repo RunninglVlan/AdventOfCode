@@ -20,6 +20,7 @@ static class Test {
         var consoleIn = Console.In;
         var stringIn = new StringReader(cases);
         Console.SetIn(stringIn);
+        var consoleOut = Console.Out;
         var totalTime = 0L;
         while (Console.In.Peek() != -1) {
             var stopwatch = Stopwatch.StartNew();
@@ -35,7 +36,8 @@ static class Test {
             try {
                 action(notes, part, expected);
             } catch (Exception e) {
-                Console.WriteLine(e);
+                Console.SetOut(consoleOut);
+                LogInternal(e, console: true, ConsoleColor.Red);
                 break;
             }
             finally {

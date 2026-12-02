@@ -39,3 +39,51 @@ Day 5 Example: Negative
 1101,100,-1,4,0
 
 1101
+
+Day 5 Example: Equals, Position Mode - True
+8
+3,9,8,9,10,9,4,9,99,-1,8
+
+1
+
+Day 5 Example: Equals, Position Mode - False
+7
+3,9,8,9,10,9,4,9,99,-1,8
+
+0
+
+Day 5 Example: Less Than, Position Mode - True
+7
+3,9,7,9,10,9,4,9,99,-1,8
+
+1
+
+Day 5 Example: Less Than, Position Mode - False
+8
+3,9,7,9,10,9,4,9,99,-1,8
+
+0
+
+Day 5 Example: Equals, Immediate Mode - True
+8
+3,3,1108,-1,8,3,4,3,99
+
+1
+
+Day 5 Example: Equals, Immediate Mode - False
+7
+3,3,1108,-1,8,3,4,3,99
+
+0
+
+Day 5 Example: Less Than, Immediate Mode - True
+7
+3,3,1107,-1,8,3,4,3,99
+
+1
+
+Day 5 Example: Less Than, Immediate Mode - False
+8
+3,3,1107,-1,8,3,4,3,99
+
+0
