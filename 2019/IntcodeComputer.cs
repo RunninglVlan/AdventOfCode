@@ -13,7 +13,6 @@
 
     public int Run(string program, int? value1 = null, int? value2 = null) {
         Memory = [.. program.Split(',').Select(int.Parse)];
-        Test.Log(string.Join(',', Memory));
         if (value1.HasValue) {
             Memory[1] = value1.Value;
         }
@@ -30,7 +29,6 @@
             int parameterModes = next / 100;
             instruction.Execute(this, ref parameterModes);
         }
-        Test.Log(string.Join(',', Memory));
         return Memory[0];
     }
 
@@ -60,7 +58,6 @@ class Add : IInstruction {
         int b = computer.ReadNext(ref parameterModes);
         int result = computer.ReadNext();
         computer.Memory[result] = a + b;
-        Test.Log((computer.Memory[result], "Add"), 1);
     }
 }
 
@@ -70,7 +67,6 @@ class Multiply : IInstruction {
         int b = computer.ReadNext(ref parameterModes);
         int result = computer.ReadNext();
         computer.Memory[result] = a * b;
-        Test.Log((computer.Memory[result], "Multiply"), 1);
     }
 }
 
