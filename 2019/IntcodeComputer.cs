@@ -1,54 +1,58 @@
 ﻿class IntcodeComputer {
     const int HALT = 99;
 
-    static readonly Dictionary<int, Instruction> INSTRUCTIONS = new() {
+    static readonly Dictionary<int, IInstruction> INSTRUCTIONS = new() {
         { 1, new Add() },
         { 2, new Multiply() }
     };
 
+    public int[] Memory { get; private set; } = null!;
+    int pointer;
+
     public int Run(string program, int? value1 = null, int? value2 = null) {
-        int[] memory = [.. program.Split(',').Select(int.Parse)];
-        Test.Log(string.Join(',', memory));
+        Memory = [.. program.Split(',').Select(int.Parse)];
+        Test.Log(string.Join(',', Memory));
         if (value1.HasValue) {
-            memory[1] = value1.Value;
+            Memory[1] = value1.Value;
         }
         if (value2.HasValue) {
-            memory[2] = value2.Value;
+            Memory[2] = value2.Value;
         }
-        var pointer = 0;
-        while (memory[pointer] != HALT) {
-            int opcode = memory[pointer++] % 100;
+        pointer = 0;
+        while (Memory[pointer] != HALT) {
+            int opcode = ReadNext() % 100;
             if (!INSTRUCTIONS.TryGetValue(opcode, out var instruction)) {
                 throw new NotImplementedException($"Unknown opcode: {opcode}");
             }
-            instruction.Execute(memory, ref pointer);
+            instruction.Execute(this);
         }
-        Test.Log(string.Join(',', memory));
-        return memory[0];
+        Test.Log(string.Join(',', Memory));
+        return Memory[0];
+    }
+
+    public int ReadNext() => Memory[pointer++];
+}
+
+interface IInstruction {
+    void Execute(IntcodeComputer computer);
+}
+
+class Add : IInstruction {
+    void IInstruction.Execute(IntcodeComputer computer) {
+        int a = computer.ReadNext();
+        int b = computer.ReadNext();
+        int result = computer.ReadNext();
+        computer.Memory[result] = computer.Memory[a] + computer.Memory[b];
+        Test.Log((computer.Memory[result], "Add"), 1);
     }
 }
 
-abstract class Instruction {
-    public abstract void Execute(int[] memory, ref int pointer);
-    protected static int ReadNext(int[] memory, ref int pointer) => memory[pointer++];
-}
-
-class Add : Instruction {
-    public override void Execute(int[] memory, ref int pointer) {
-        int a = ReadNext(memory, ref pointer);
-        int b = ReadNext(memory, ref pointer);
-        int result = ReadNext(memory, ref pointer);
-        memory[result] = memory[a] + memory[b];
-        Test.Log((memory[result], "Add"), 1);
-    }
-}
-
-class Multiply : Instruction {
-    public override void Execute(int[] memory, ref int pointer) {
-        int a = ReadNext(memory, ref pointer);
-        int b = ReadNext(memory, ref pointer);
-        int result = ReadNext(memory, ref pointer);
-        memory[result] = memory[a] * memory[b];
-        Test.Log((memory[result], "Multiply"), 1);
+class Multiply : IInstruction {
+    void IInstruction.Execute(IntcodeComputer computer) {
+        int a = computer.ReadNext();
+        int b = computer.ReadNext();
+        int result = computer.ReadNext();
+        computer.Memory[result] = computer.Memory[a] * computer.Memory[b];
+        Test.Log((computer.Memory[result], "Multiply"), 1);
     }
 }
