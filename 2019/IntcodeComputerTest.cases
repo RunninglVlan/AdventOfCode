@@ -1,28 +1,28 @@
-﻿Day 2 Example 1
+﻿Day 2 Example: Add + Multiply
 0
 1,9,10,3,2,3,11,0,99,30,40,50
 
 3500
 
-Day 2 Example 2
+Day 2 Example: Add
 0
 1,0,0,0,99
 
 2
 
-Day 2 Example 3
+Day 2 Example: Multiply
 0
-2,3,0,3,99
+2,5,0,0,99,3
 
-2
+6
 
-Day 2 Example 4
+Day 2 Example: Multiply 2
 0
-2,4,4,5,99,0
+2,4,4,0,99,0
 
-2
+9801
 
-Day 2 Example 5
+Day 2 Example: Add + Multiply
 0
 1,1,1,4,99,5,6,0,99
 
