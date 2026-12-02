@@ -17,7 +17,9 @@ static class Test {
         Console.OutputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
         File.WriteAllText(LOG_FILE, null);
         string cases = ReadCases();
-        Console.SetIn(new StringReader(cases));
+        var consoleIn = Console.In;
+        var stringIn = new StringReader(cases);
+        Console.SetIn(stringIn);
         var totalTime = 0L;
         while (Console.In.Peek() != -1) {
             var stopwatch = Stopwatch.StartNew();
@@ -29,6 +31,7 @@ static class Test {
                     : string.IsNullOrEmpty;
             string notes = ReadLinesUntil(noteEnd);
             string expected = ReadLinesUntil(string.IsNullOrEmpty);
+            Console.SetIn(consoleIn);
             try {
                 action(notes, part, expected);
             } catch (Exception e) {
@@ -40,6 +43,7 @@ static class Test {
                 totalTime += time;
                 LogInternal($"Test took {time}ms", console: true);
             }
+            Console.SetIn(stringIn);
             LogInternal(console: true);
         }
         LogInternal($"All tests took {totalTime}ms", console: true);

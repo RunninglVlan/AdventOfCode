@@ -3,7 +3,9 @@
 
     static readonly Dictionary<int, IInstruction> INSTRUCTIONS = new() {
         { 1, new Add() },
-        { 2, new Multiply() }
+        { 2, new Multiply() },
+        { 3, new ReadConsole() },
+        { 4, new WriteConsole() },
     };
 
     public int[] Memory { get; private set; } = null!;
@@ -69,5 +71,19 @@ class Multiply : IInstruction {
         int result = computer.ReadNext();
         computer.Memory[result] = a * b;
         Test.Log((computer.Memory[result], "Multiply"), 1);
+    }
+}
+
+class ReadConsole : IInstruction {
+    public void Execute(IntcodeComputer computer, ref int parameterModes) {
+        int result = computer.ReadNext();
+        computer.Memory[result] = int.Parse(Console.ReadLine()!);
+    }
+}
+
+class WriteConsole : IInstruction {
+    public void Execute(IntcodeComputer computer, ref int parameterModes) {
+        int value = computer.ReadNext(ref parameterModes);
+        Console.WriteLine(value);
     }
 }
