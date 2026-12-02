@@ -4,8 +4,8 @@
 
 // https://adventofcode.com/2019/day/5
 Test.Run((program, part, expected) => {
-    const string input = "1";
-    Console.SetIn(new StringReader(input));
+    int input = part == 1 ? 1 : 5;
+    Console.SetIn(new StringReader(input.ToString()));
     var consoleOut = Console.Out;
     var stringOut = new StringWriter();
     Console.SetOut(stringOut);
