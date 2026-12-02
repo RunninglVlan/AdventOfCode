@@ -2,8 +2,8 @@
 using System.Text;
 
 static class Test {
-    const string CASE_FILE = "../Test.Cases.txt";
-    const string LOG_FILE = "../Test.Log.txt";
+    const string CASE_FILE = "../Test.cases";
+    const string LOG_FILE = "../Test.log";
     const int TAB_LENGTH = 2;
 
     public static bool StepEnabled { get; set; } = true;
@@ -11,6 +11,7 @@ static class Test {
     public static string? Until { get; set; }
     public static bool LogEnabled { get; set; } = true;
     public static string? ExpectedSeparator { get; set; }
+    public static string CaseFile { get; set; } = CASE_FILE;
 
     public static void Run(Action<string, int, string> action) {
         Console.OutputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
@@ -45,7 +46,7 @@ static class Test {
     }
 
     static string ReadCases() {
-        string cases = File.ReadAllText(CASE_FILE);
+        string cases = File.ReadAllText(CaseFile);
         string[] lines = cases.ReplaceLineEndings(Environment.NewLine).Split(Environment.NewLine);
         if (From != null) {
             int start = Array.IndexOf(lines, From);
