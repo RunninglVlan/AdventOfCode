@@ -71,14 +71,14 @@ class Multiply : IInstruction {
 }
 
 class ReadConsole : IInstruction {
-    public void Execute(IntcodeComputer computer, ref int parameterModes) {
+    void IInstruction.Execute(IntcodeComputer computer, ref int parameterModes) {
         int result = computer.ReadNext();
         computer.Memory[result] = int.Parse(Console.ReadLine()!);
     }
 }
 
 class WriteConsole : IInstruction {
-    public void Execute(IntcodeComputer computer, ref int parameterModes) {
+    void IInstruction.Execute(IntcodeComputer computer, ref int parameterModes) {
         int value = computer.ReadNext(ref parameterModes);
         Console.WriteLine(value);
     }
