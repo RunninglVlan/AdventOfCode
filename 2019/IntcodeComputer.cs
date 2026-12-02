@@ -1,7 +1,7 @@
 ﻿class IntcodeComputer {
     const int HALT = 99;
 
-    readonly Dictionary<int, IInstruction> instructions = new() {
+    readonly Dictionary<int, Instruction> instructions = new() {
         { 1, new Add() },
         { 2, new Multiply() },
     };
@@ -17,37 +17,37 @@
         }
         var pointer = 0;
         while (memory[pointer] != HALT) {
-            int opcode = memory[pointer] % 100;
+            int opcode = memory[pointer++] % 100;
             if (!instructions.TryGetValue(opcode, out var instruction)) {
                 throw new NotImplementedException($"Unknown opcode: {opcode}");
             }
             instruction.Execute(memory, ref pointer);
-            pointer++;
         }
         Test.Log(string.Join(',', memory));
         return memory[0];
     }
 }
 
-interface IInstruction {
-    void Execute(int[] memory, ref int pointer);
+abstract class Instruction {
+    public abstract void Execute(int[] memory, ref int pointer);
+    protected static int ReadNext(int[] memory, ref int pointer) => memory[pointer++];
 }
 
-class Add : IInstruction {
-    void IInstruction.Execute(int[] memory, ref int pointer) {
-        int a = memory[++pointer];
-        int b = memory[++pointer];
-        int result = memory[++pointer];
+class Add : Instruction {
+    public override void Execute(int[] memory, ref int pointer) {
+        int a = ReadNext(memory, ref pointer);
+        int b = ReadNext(memory, ref pointer);
+        int result = ReadNext(memory, ref pointer);
         memory[result] = memory[a] + memory[b];
         Test.Log((memory[result], "Add"), 1);
     }
 }
 
-class Multiply : IInstruction {
-    void IInstruction.Execute(int[] memory, ref int pointer) {
-        int a = memory[++pointer];
-        int b = memory[++pointer];
-        int result = memory[++pointer];
+class Multiply : Instruction {
+    public override void Execute(int[] memory, ref int pointer) {
+        int a = ReadNext(memory, ref pointer);
+        int b = ReadNext(memory, ref pointer);
+        int result = ReadNext(memory, ref pointer);
         memory[result] = memory[a] * memory[b];
         Test.Log((memory[result], "Multiply"), 1);
     }
