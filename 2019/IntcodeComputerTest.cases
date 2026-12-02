@@ -28,8 +28,14 @@ Day 2 Example: Add + Multiply
 
 30
 
-Day 5 Example 1
+Day 5 Example: Parameter Modes
 0
 1002,4,3,4,33
 
 1002
+
+Day 5 Example: Negative
+0
+1101,100,-1,4,0
+
+1101
