@@ -1,9 +1,9 @@
 ﻿class IntcodeComputer {
     const int HALT = 99;
 
-    readonly Dictionary<int, Instruction> instructions = new() {
+    static readonly Dictionary<int, Instruction> INSTRUCTIONS = new() {
         { 1, new Add() },
-        { 2, new Multiply() },
+        { 2, new Multiply() }
     };
 
     public int Run(string program, int? value1 = null, int? value2 = null) {
@@ -18,7 +18,7 @@
         var pointer = 0;
         while (memory[pointer] != HALT) {
             int opcode = memory[pointer++] % 100;
-            if (!instructions.TryGetValue(opcode, out var instruction)) {
+            if (!INSTRUCTIONS.TryGetValue(opcode, out var instruction)) {
                 throw new NotImplementedException($"Unknown opcode: {opcode}");
             }
             instruction.Execute(memory, ref pointer);
