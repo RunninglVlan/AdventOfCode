@@ -58,10 +58,10 @@ class Grid(string[] rows) {
                     continue;
                 }
                 var p2 = new Point(xRight, yRight);
-                var shift = p2 - p1;
-                var rotation = Screen.TurnRight(shift);
-                var p3 = p2 + rotation;
-                var p4 = p1 + rotation;
+                var edge = p2 - p1;
+                var offset = Screen.TurnRight(edge);
+                var p3 = p2 + offset;
+                var p4 = p1 + offset;
                 if (!p3.InBounds(width, height) || !p4.InBounds(width, height)) {
                     continue;
                 }
