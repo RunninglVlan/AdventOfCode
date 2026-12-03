@@ -10,10 +10,14 @@ Test.Run((input, part, expected) => {
 
 static class Keypad {
     const int MIN = 1, MAX = 9;
+    const int WIDTH = 3;
 
-    static readonly Dictionary<char, int> SHIFTS = new() {
-        { 'U', -3 },
-        { 'D', 3 },
+    static readonly Dictionary<char, int> VERTICAL = new() {
+        { 'U', -WIDTH },
+        { 'D', WIDTH }
+    };
+
+    static readonly Dictionary<char, int> HORIZONTAL = new() {
         { 'L', -1 },
         { 'R', 1 }
     };
@@ -26,9 +30,19 @@ static class Keypad {
 
     static int CodeDigit(ref int current, string directions) {
         foreach (char direction in directions) {
-            int next = current + SHIFTS[direction];
-            if (next is >= MIN and <= MAX) {
-                current = next;
+            if (VERTICAL.TryGetValue(direction, out int offset)) {
+                int next = current + offset;
+                if (next is >= MIN and <= MAX) {
+                    current = next;
+                }
+            } else {
+                int lol = (current - 1) / WIDTH;
+                int min = lol * WIDTH;
+                int max = min + WIDTH;
+                int next = current + HORIZONTAL[direction];
+                if (next > min && next <= max) {
+                    current = next;
+                }
             }
         }
         return current;
