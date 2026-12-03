@@ -22,24 +22,25 @@ class Grid(string[] rows) {
                 if (rows[yTop][xLeft] != TREE) {
                     continue;
                 }
-                squares += TreeSquares(xLeft, yTop);
+                var p1 = new Point(xLeft, yTop);
+                squares += TreeSquares(p1);
             }
         }
         return squares;
     }
 
-    int TreeSquares(int xLeft, int yTop) {
+    int TreeSquares(Point p1) {
         var treeSquares = 0;
-        for (int xRight = xLeft + 1; xRight < width; xRight++) {
-            if (rows[yTop][xRight] != TREE) {
+        for (int xRight = p1.X + 1; xRight < width; xRight++) {
+            if (rows[p1.Y][xRight] != TREE) {
                 continue;
             }
-            int side = xRight - xLeft;
-            int yBottom = yTop + side;
+            int side = xRight - p1.X;
+            int yBottom = p1.Y + side;
             if (yBottom >= height) {
                 continue;
             }
-            if (rows[yBottom][xRight] == TREE && rows[yBottom][xLeft] == TREE) {
+            if (rows[yBottom][xRight] == TREE && rows[yBottom][p1.X] == TREE) {
                 treeSquares++;
             }
         }
