@@ -30,19 +30,15 @@ static class Keypad {
 
     static int CodeDigit(ref int current, string directions) {
         foreach (char direction in directions) {
-            if (VERTICAL.TryGetValue(direction, out int offset)) {
-                int next = current + offset;
-                if (next is >= MIN and <= MAX) {
-                    current = next;
-                }
-            } else {
-                int lol = (current - 1) / WIDTH;
-                int min = lol * WIDTH;
-                int max = min + WIDTH;
-                int next = current + HORIZONTAL[direction];
-                if (next > min && next <= max) {
-                    current = next;
-                }
+            int min = MIN, max = MAX;
+            if (!VERTICAL.TryGetValue(direction, out int offset)) {
+                offset = HORIZONTAL[direction];
+                min = (current - 1) / WIDTH * WIDTH + 1;
+                max = min + WIDTH - 1;
+            }
+            int next = current + offset;
+            if (next >= min && next <= max) {
+                current = next;
             }
         }
         return current;
