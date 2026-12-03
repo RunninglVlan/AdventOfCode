@@ -2,28 +2,35 @@
 #:include ../generic/Test.cs
 
 // https://adventofcode.com/2016/day/2
-Dictionary<char, int> shifts = new() {
-    { 'U', -3 },
-    { 'D', 3 },
-    { 'L', -1 },
-    { 'R', 1 }
-};
-const int min = 1, max = 9;
 Test.Run((input, part, expected) => {
-    var current = 5;
-    var codeDigits = input.Split(Environment.NewLine)
-            .Select(directions => CodeDigit(ref current, directions));
-    string code = string.Join("", codeDigits);
+    string[] directions = input.Split(Environment.NewLine);
+    string code = Keypad.Code(directions);
     Assert.ActualEqualsExpected(code, expected);
 });
-return;
 
-int CodeDigit(ref int current, string directions) {
-    foreach (char direction in directions) {
-        int next = current + shifts[direction];
-        if (next is >= min and <= max) {
-            current = next;
-        }
+static class Keypad {
+    const int MIN = 1, MAX = 9;
+
+    static readonly Dictionary<char, int> SHIFTS = new() {
+        { 'U', -3 },
+        { 'D', 3 },
+        { 'L', -1 },
+        { 'R', 1 }
+    };
+
+    public static string Code(string[] directions) {
+        var current = 5;
+        var codeDigits = directions.Select(it => CodeDigit(ref current, it));
+        return string.Join("", codeDigits);
     }
-    return current;
+
+    static int CodeDigit(ref int current, string directions) {
+        foreach (char direction in directions) {
+            int next = current + SHIFTS[direction];
+            if (next is >= MIN and <= MAX) {
+                current = next;
+            }
+        }
+        return current;
+    }
 }
