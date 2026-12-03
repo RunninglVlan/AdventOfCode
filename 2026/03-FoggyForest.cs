@@ -52,8 +52,6 @@ class Grid(string[] rows) {
 
     int TreeRotatedSquares(Point p1) {
         var treeSquares = 0;
-        // todo: update max xRight, yRight
-        // i think i need to subtract 1 from max each iteration
         for (int yRight = p1.Y + 1; yRight < height; yRight++) {
             for (int xRight = p1.X + 1; xRight < width; xRight++) {
                 if (rows[yRight][xRight] != TREE) {
