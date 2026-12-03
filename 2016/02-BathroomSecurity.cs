@@ -26,21 +26,19 @@ class Keypad(string buttonValues) {
 
     public static Keypad With13Buttons() {
         var keypad = new Keypad("123456789ABCD");
-        var index = 0;
-        keypad.buttonIndices[new Point(0, 0)] = index++;
-        keypad.buttonIndices[new Point(-1, 1)] = index++;
-        keypad.buttonIndices[new Point(0, 1)] = index++;
-        keypad.buttonIndices[new Point(1, 1)] = index++;
-        keypad.buttonIndices[new Point(-2, 2)] = index++;
-        keypad.buttonIndices[new Point(-1, 2)] = index++;
-        keypad.buttonIndices[new Point(0, 2)] = index++;
-        keypad.buttonIndices[new Point(1, 2)] = index++;
-        keypad.buttonIndices[new Point(2, 2)] = index++;
-        keypad.buttonIndices[new Point(-1, 3)] = index++;
-        keypad.buttonIndices[new Point(0, 3)] = index++;
-        keypad.buttonIndices[new Point(1, 3)] = index++;
-        keypad.buttonIndices[new Point(0, 4)] = index;
+        int currentXMax = 0, currentY = 0, index = 0;
+        AddButton(currentXMax++, currentY++);
+        AddButton(currentXMax++, currentY++);
+        AddButton(currentXMax--, currentY++);
+        AddButton(currentXMax--, currentY++);
+        AddButton(currentXMax, currentY);
         return keypad;
+
+        void AddButton(int xMax, int y) {
+            for (int x = -xMax; x <= xMax; x++) {
+                keypad.buttonIndices[new Point(x, y)] = index++;
+            }
+        }
     }
 
     public string Code(string[] directions) {
