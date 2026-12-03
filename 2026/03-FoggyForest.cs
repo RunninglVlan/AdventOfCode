@@ -17,12 +17,11 @@ class Grid(string[] rows) {
 
     public int Squares() {
         var squares = 0;
-        for (var yTop = 0; yTop < height; yTop++) {
-            for (var xLeft = 0; xLeft < width; xLeft++) {
+        for (var yTop = 0; yTop < height - 1; yTop++) {
+            for (var xLeft = 0; xLeft < width - 1; xLeft++) {
                 if (rows[yTop][xLeft] != TREE) {
                     continue;
                 }
-                Test.Log($"TL: ({xLeft}, {yTop})");
                 squares += TreeSquares(xLeft, yTop);
             }
         }
@@ -35,12 +34,13 @@ class Grid(string[] rows) {
             if (rows[yTop][xRight] != TREE) {
                 continue;
             }
-            Test.Log($"TR: ({xRight}, {yTop})", 1);
-            for (int yBottom = yTop + 1; yBottom < height; yBottom++) {
-                if (rows[yBottom][xRight] == TREE && rows[yBottom][xLeft] == TREE) {
-                    Test.Log($"found - BR: ({xRight}, {yBottom}), BL: ({xLeft}, {yBottom})", 2);
-                    treeSquares++;
-                }
+            int side = xRight - xLeft;
+            int yBottom = yTop + side;
+            if (yBottom >= height) {
+                continue;
+            }
+            if (rows[yBottom][xRight] == TREE && rows[yBottom][xLeft] == TREE) {
+                treeSquares++;
             }
         }
         return treeSquares;
