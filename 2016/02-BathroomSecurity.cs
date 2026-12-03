@@ -42,8 +42,8 @@ class Keypad(string buttonValues) {
     }
 
     public string Code(string[] directions) {
-        int currentIndex = buttonValues.IndexOf('5');
-        var current = buttonIndices.First(it => it.Value == currentIndex).Key;
+        int startIndex = buttonValues.IndexOf('5');
+        var current = buttonIndices.First(it => it.Value == startIndex).Key;
         var codeDigits = directions.Select(it => CodeDigit(ref current, it));
         return string.Join("", codeDigits);
     }
