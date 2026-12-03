@@ -16,7 +16,7 @@ Point FollowToTarget(string[] instructions, bool stopAtLocationVisitedTwice = fa
     HashSet<Point> visited = [current];
     var direction = Point.UP;
     foreach (string instruction in instructions) {
-        direction = instruction[0] == 'L' ? Point.TurnLeft(direction) : Point.TurnRight(direction);
+        direction = instruction[0] == 'L' ? direction.TurnLeft() : direction.TurnRight();
         int times = int.Parse(instruction[1..]);
         for (var _ = 0; _ < times; _++) {
             current += direction;

@@ -14,8 +14,8 @@ Test.Run((notes, part, expected) => {
         current.point += current.direction;
         int value = part == 1 ? 1 : SumNeighbors(current.point);
         spiralGrid.Add(current.point, value);
-        while (!spiralGrid.ContainsKey(current.point + Point.TurnLeft(current.direction))) {
-            current.direction = Point.TurnLeft(current.direction);
+        while (!spiralGrid.ContainsKey(current.point + current.direction.TurnLeft())) {
+            current.direction = current.direction.TurnLeft();
         }
     }
     int result = part == 1

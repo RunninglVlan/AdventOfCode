@@ -14,8 +14,8 @@
         TOP_RIGHT, TOP_LEFT, BOTTOM_RIGHT, BOTTOM_LEFT
     ];
 
-    public static Point TurnLeft(Point direction) => new(-direction.Y, direction.X);
-    public static Point TurnRight(Point direction) => new(direction.Y, -direction.X);
+    public Point TurnLeft() => new(-Y, X);
+    public Point TurnRight() => new(Y, -X);
 
     public static int ManhattanDistance(Point a, Point b) {
         return Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
