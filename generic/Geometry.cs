@@ -17,11 +17,16 @@
     public Point TurnLeft() => new(-Y, X);
     public Point TurnRight() => new(Y, -X);
 
+    public bool InBounds(int width, int? height = null) {
+        return X >= 0 && X < width && Y >= 0 && Y < (height ?? width);
+    }
+
     public static int ManhattanDistance(Point a, Point b) {
         return Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
     }
 
     public static Point operator +(Point a, Point b) => new(a.X + b.X, a.Y + b.Y);
+    public static Point operator -(Point a, Point b) => new(a.X - b.X, a.Y - b.Y);
 }
 
 static class Screen {
@@ -29,6 +34,8 @@ static class Screen {
     static readonly Point DOWN = new(0, 1);
     static readonly Point LEFT = new(-1, 0);
     static readonly Point RIGHT = new(1, 0);
+
+    public static Point TurnRight(Point point) => new(-point.Y, point.X);
 
     public static Point ParseDirection(char direction, bool arrows = true) => arrows
             ? ParseArrowDirection(direction)
