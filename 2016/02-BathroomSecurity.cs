@@ -1,46 +1,42 @@
 ﻿#!/usr/bin/env dotnet
 #:include ../generic/Test.cs
+#:include ../generic/Geometry.cs
 
 // https://adventofcode.com/2016/day/2
 Test.Run((input, part, expected) => {
     string[] directions = input.Split(Environment.NewLine);
-    string code = Keypad.Code(directions);
+    var keypad = Keypad.With9Buttons();
+    string code = keypad.Code(directions);
     Assert.ActualEqualsExpected(code, expected);
 });
 
-static class Keypad {
-    const int MIN = 1, MAX = 9;
-    const int WIDTH = 3;
+class Keypad {
+    readonly Dictionary<Point, int> buttons = [];
 
-    static readonly Dictionary<char, int> VERTICAL = new() {
-        { 'U', -WIDTH },
-        { 'D', WIDTH }
-    };
+    public static Keypad With9Buttons() {
+        const int side = 3;
+        var keypad = new Keypad();
+        for (var y = 0; y < side; y++) {
+            for (var x = 0; x < side; x++) {
+                keypad.buttons[new Point(x, y)] = y * side + x + 1;
+            }
+        }
+        return keypad;
+    }
 
-    static readonly Dictionary<char, int> HORIZONTAL = new() {
-        { 'L', -1 },
-        { 'R', 1 }
-    };
-
-    public static string Code(string[] directions) {
-        var current = 5;
+    public string Code(string[] directions) {
+        var current = buttons.First(it => it.Value == 5).Key;
         var codeDigits = directions.Select(it => CodeDigit(ref current, it));
         return string.Join("", codeDigits);
     }
 
-    static int CodeDigit(ref int current, string directions) {
+    int CodeDigit(ref Point current, string directions) {
         foreach (char direction in directions) {
-            int min = MIN, max = MAX;
-            if (!VERTICAL.TryGetValue(direction, out int offset)) {
-                offset = HORIZONTAL[direction];
-                min = (current - 1) / WIDTH * WIDTH + 1;
-                max = min + WIDTH - 1;
-            }
-            int next = current + offset;
-            if (next >= min && next <= max) {
+            var next = current + Screen.ParseDirection(direction, false);
+            if (buttons.ContainsKey(next)) {
                 current = next;
             }
         }
-        return current;
+        return buttons[current];
     }
 }
