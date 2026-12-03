@@ -2,9 +2,9 @@
 #:include ../generic/Test.cs
 
 // https://adventofcode.com/2026/day/2
-const string waypoints = "roygbv";
-const string waypointsByDistance = "rvbgyo";
 Test.Run((input, part, expected) => {
+    const string waypoints = "roygbv";
+    const string waypointsByDistance = "rvbgyo";
     var program = input.AsEnumerable();
     if (part == 2) {
         program = program.OrderBy(waypointsByDistance.IndexOf);
