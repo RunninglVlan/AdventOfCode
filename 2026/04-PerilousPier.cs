@@ -3,12 +3,17 @@
 
 using System.Diagnostics;
 
+// Test.From = "Additional Example 11";
 Test.LogEnabled = false;
-Test.Until = "One";
+Test.StepEnabled = false;
 // https://adventofcode.com/2026/day/4
 Test.Run((input, part, expected) => {
     string[] barcodes = input.Split(Environment.NewLine);
-    int instructions = barcodes.Sum(it => new Barcode(it).Reprint());
+    int instructions = barcodes.Sum(it => {
+        int count = new Barcode(it).Reprint();
+        Test.Step();
+        return count;
+    });
     Assert.ActualEqualsExpected(instructions, expected);
 });
 
@@ -18,9 +23,9 @@ readonly struct Barcode(string colors) {
     readonly int uniqueColors = colors.Where(it => it != ANY_COLOR).GroupBy(it => it).Count();
 
     public int Reprint() {
-        Test.Log(colors);
-        if (uniqueColors <= 1) {
-            Test.Log(1, 1);
+        Test.Log($"{colors} - unique: {uniqueColors}");
+        if (uniqueColors == 0) {
+            Test.Log($"{colors} - 1 ({ANY_COLOR})", color: ConsoleColor.Green);
             return 1;
         }
         for (var start = 0; start < colors.Length; start++) {
@@ -30,7 +35,6 @@ readonly struct Barcode(string colors) {
             }
             for (int instructions = uniqueColors;; instructions++) {
                 if (ValidateGroup(start, instructions)) {
-                    Test.Log(instructions, 1);
                     return instructions;
                 }
             }
@@ -40,16 +44,26 @@ readonly struct Barcode(string colors) {
 
     bool ValidateGroup(int start, int count) {
         int end = start + count;
-        int current = start;
+        char[] group = [.. colors[start..end]];
+        var current = 0;
+        string log = colors[..end];
         for (int i = end; i < colors.Length; i++) {
             char color = colors[i];
-            char groupColor = colors[current];
-            if (color != groupColor && color != ANY_COLOR && groupColor != ANY_COLOR) {
+            char groupColor = group[current];
+            if (color == groupColor || color == ANY_COLOR || groupColor == ANY_COLOR) {
+                if (color != ANY_COLOR && groupColor == ANY_COLOR) {
+                    group[current] = color;
+                }
+                log += groupColor;
+            } else {
+                Test.Log($"{log} - {count} ({colors[start..end]})");
                 return false;
             }
-            int next = current + 1;
-            current = next < end ? next : start;
+            current = (current + 1) % count;
+            // int next = current + 1;
+            // current = next < end ? next : start;
         }
+        Test.Log($"{log} - {count} ({colors[start..end]})", color: ConsoleColor.Green);
         return true;
     }
 }
