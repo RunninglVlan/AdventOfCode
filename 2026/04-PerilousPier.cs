@@ -38,17 +38,19 @@ readonly struct Barcode(string colors) {
     bool ValidateGroup(int start, int count) {
         int end = start + count;
         char[] group = [.. colors[start..end]];
-        var current = 0;
-        for (int i = end; i < colors.Length; i++) {
-            char color = colors[i];
+        for (int current = 0, next = end; next < colors.Length; current = (current + 1) % count, next++) {
+            char nextColor = colors[next];
             char groupColor = group[current];
-            if (color != groupColor && color != ANY_COLOR && groupColor != ANY_COLOR) {
+            if (nextColor == ANY_COLOR) {
+                continue;
+            }
+            if (groupColor == ANY_COLOR) {
+                group[current] = nextColor;
+                continue;
+            }
+            if (nextColor != groupColor) {
                 return false;
             }
-            if (color != ANY_COLOR && groupColor == ANY_COLOR) {
-                group[current] = color;
-            }
-            current = (current + 1) % count;
         }
         return true;
     }
