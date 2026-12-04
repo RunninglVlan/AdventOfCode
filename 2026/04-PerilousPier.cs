@@ -6,7 +6,9 @@ using System.Diagnostics;
 // https://adventofcode.com/2026/day/4
 Test.Run((input, part, expected) => {
     string[] barcodes = input.Split(Environment.NewLine);
-    int instructions = barcodes.Sum(it => new Barcode(it).Reprint());
+    int instructions = part == 1
+            ? barcodes.Sum(it => new Barcode(it).Reprint())
+            : new Barcode(string.Join("", barcodes)).Reprint();
     Assert.ActualEqualsExpected(instructions, expected);
 });
 
