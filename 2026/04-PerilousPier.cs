@@ -8,7 +8,7 @@ Test.Run((input, part, expected) => {
     string[] barcodes = input.Split(Environment.NewLine);
     int instructions = part == 1
             ? barcodes.Sum(it => new Barcode(it).Reprint())
-            : new Barcode(string.Join("", barcodes)).Reprint();
+            : new Barcode(string.Concat(barcodes)).Reprint();
     Assert.ActualEqualsExpected(instructions, expected);
 });
 
