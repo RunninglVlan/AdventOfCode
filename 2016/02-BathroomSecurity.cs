@@ -44,11 +44,11 @@ class Keypad(string buttonValues) {
     public string Code(string[] directions) {
         int startIndex = buttonValues.IndexOf('5');
         var current = buttonIndices.First(it => it.Value == startIndex).Key;
-        var codeDigits = directions.Select(it => CodeDigit(ref current, it));
+        var codeDigits = directions.Select(it => ButtonValue(ref current, it));
         return string.Join("", codeDigits);
     }
 
-    char CodeDigit(ref Point current, string directions) {
+    char ButtonValue(ref Point current, string directions) {
         foreach (char direction in directions) {
             var next = current + Screen.ParseDirection(direction, false);
             if (buttonIndices.ContainsKey(next)) {
