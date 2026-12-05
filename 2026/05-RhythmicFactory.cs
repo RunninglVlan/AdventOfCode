@@ -24,39 +24,29 @@ Test.Run((input, part, expected) => {
 return;
 
 [SuppressMessage("ReSharper", "InvertIf")]
-string Press(string button, string current) {
-    if (button == "[bksp]") {
-        if (string.IsNullOrEmpty(current)) {
-            return current;
+string Press(string button, string number) {
+    if (button.Length != 3) {
+        if (string.IsNullOrEmpty(number)) {
+            return number;
         }
-        return current[..^1];
-    }
-    if (button == "[oct]") {
-        if (string.IsNullOrEmpty(current)) {
-            return current;
+        if (button == "[bksp]") {
+            return number[..^1];
         }
-        int value = int.Parse(current);
-        return Convert.ToString(value, 8);
-    }
-    if (button.Contains("->")) {
-        char from = button[1], to = button[^2];
-        return current.Replace(from, to);
-    }
-    if (button.Contains('/')) {
-        if (string.IsNullOrEmpty(current)) {
-            return current;
+        if (button.Contains("->")) {
+            char from = button[1], to = button[^2];
+            return number.Replace(from, to);
         }
-        int value = int.Parse(current);
+        int value = int.Parse(number);
+        if (button == "[oct]") {
+            return Convert.ToString(value, 8);
+        }
         int buttonValue = int.Parse(button[2..3]);
-        return (value / buttonValue).ToString();
-    }
-    if (button.Contains('*')) {
-        if (string.IsNullOrEmpty(current)) {
-            return current;
+        if (button.Contains('/')) {
+            return (value / buttonValue).ToString();
         }
-        int value = int.Parse(current);
-        int buttonValue = int.Parse(button[2..3]);
-        return (value * buttonValue).ToString();
+        if (button.Contains('*')) {
+            return (value * buttonValue).ToString();
+        }
     }
-    return current + button[1..2];
+    return number + button[1..2];
 }
