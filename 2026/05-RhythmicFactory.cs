@@ -1,57 +1,57 @@
 ﻿#!/usr/bin/env dotnet
 #:include ../generic/Test.cs
 
+using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
+
 // https://adventofcode.com/2026/day/5
 Test.Run((input, part, expected) => {
-    string[] buttons = input.Split(' ');
+    Microwave.Buttons = input.Split(' ');
     HashSet<int> numbers = [];
-    foreach (string button1 in buttons) {
-        foreach (string button2 in buttons) {
-            foreach (string button3 in buttons) {
-                var microwave = new Microwave();
-                microwave.Press(button1);
-                microwave.Press(button2);
-                microwave.Press(button3);
-                numbers.Add(microwave.Numbers);
-            }
-        }
-    }
+    Microwave.PressButtons(Microwave.EMPTY, numbers);
     int sum = numbers.Sum();
     Assert.ActualEqualsExpected(sum, expected);
 });
 
-class Microwave {
-    const string EMPTY = "0";
+static class Microwave {
+    public const string EMPTY = "0";
 
-    string numbers = EMPTY;
-    public int Numbers => int.Parse(numbers);
+    public static string[] Buttons { get; set; } = null!;
 
-    public void Press(string button) {
-        if (button.Length == 3) {
-            numbers = (numbers == EMPTY ? "" : numbers) + button[1..2];
+    public static void PressButtons(string current, HashSet<int> numbers, int depth = 0) {
+        if (depth == 3) {
+            numbers.Add(int.Parse(current));
             return;
         }
+        foreach (string button in Buttons) {
+            string next = Press(button, current);
+            PressButtons(next, numbers, depth + 1);
+        }
+    }
+
+    [SuppressMessage("ReSharper", "ConvertIfStatementToReturnStatement")]
+    static string Press(string button, string numbers) {
+        if (button.Length == 3) {
+            return (numbers == EMPTY ? "" : numbers) + button[1..2];
+        }
         if (button == "[bksp]") {
-            numbers = numbers.Length > 1 ? numbers[..^1] : EMPTY;
-            return;
+            return numbers.Length > 1 ? numbers[..^1] : EMPTY;
         }
         if (button.Contains("->")) {
             char from = button[1], to = button[^2];
-            numbers = numbers.Replace(from, to);
-            return;
+            return numbers.Replace(from, to);
         }
         int value = int.Parse(numbers);
         if (button == "[oct]") {
-            numbers = Convert.ToString(value, 8);
-            return;
+            return Convert.ToString(value, 8);
         }
         int buttonValue = int.Parse(button[2..3]);
         if (button.Contains('/')) {
-            numbers = (value / buttonValue).ToString();
-            return;
+            return (value / buttonValue).ToString();
         }
         if (button.Contains('*')) {
-            numbers = (value * buttonValue).ToString();
+            return (value * buttonValue).ToString();
         }
+        throw new UnreachableException();
     }
 }
