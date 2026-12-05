@@ -6,45 +6,51 @@ using System.Diagnostics.CodeAnalysis;
 
 // https://adventofcode.com/2026/day/5
 Test.Run((input, part, expected) => {
-    Microwave.Buttons = input.Split(' ');
-    Microwave.Numbers = [];
-    Microwave.PressButtons(Microwave.EMPTY, part);
-    int sum = Microwave.Numbers.Sum(int.Parse);
+    string[] buttons = input.Split(' ');
+    Microwave.Init(buttons);
+    Microwave.PressButtons(Microwave.EMPTY, part == 1 ? 3 : null);
+    int sum = Microwave.Numbers.Sum();
     Assert.ActualEqualsExpected(sum, expected);
 });
 
 static class Microwave {
     public const string EMPTY = "0";
 
-    public static string[] Buttons { get; set; } = null!;
-    public static HashSet<string> Numbers { get; set; } = null!;
+    static string[] Buttons { get; set; } = null!;
+    static HashSet<(string value, int? depth)> numbers = null!;
+    public static IEnumerable<int> Numbers => numbers.Select(it => int.Parse(it.value)).Distinct();
 
-    public static void PressButtons(string current, int part, int depth = 0) {
-        if (depth > 3 && part == 1 || current.Length > 4 && part == 2) {
+    public static void Init(string[] buttons) {
+        Buttons = buttons;
+        numbers = [];
+    }
+
+    public static void PressButtons(string current, int? remaining) {
+        if (remaining < 0 || current.Length > 4) {
             return;
         }
-        if (!Numbers.Add(current) && part == 2) {
+        if (!numbers.Add((current, remaining))) {
             return;
         }
         foreach (string button in Buttons) {
             string next = Press(button, current);
-            PressButtons(next, part, depth + 1);
+            PressButtons(next, remaining - 1);
         }
     }
 
     [SuppressMessage("ReSharper", "ConvertIfStatementToReturnStatement")]
-    static string Press(string button, string numbers) {
+    static string Press(string button, string number) {
         if (button.Length == 3) {
-            return (numbers == EMPTY ? "" : numbers) + button[1..2];
+            return (number == EMPTY ? "" : number) + button[1..2];
         }
         if (button == "[bksp]") {
-            return numbers.Length > 1 ? numbers[..^1] : EMPTY;
+            return number.Length > 1 ? number[..^1] : EMPTY;
         }
         if (button.Contains("->")) {
             char from = button[1], to = button[^2];
-            return numbers.Replace(from, to);
+            return number.Replace(from, to);
         }
-        int value = int.Parse(numbers);
+        int value = int.Parse(number);
         if (button == "[oct]") {
             return Convert.ToString(value, 8);
         }
