@@ -10,7 +10,7 @@ Test.Run((input, part, expected) => {
     foreach (string button1 in buttons) {
         foreach (string button2 in buttons) {
             foreach (string button3 in buttons) {
-                var number = "";
+                var number = "0";
                 number = Press(button1, number);
                 number = Press(button2, number);
                 number = Press(button3, number);
@@ -23,14 +23,11 @@ Test.Run((input, part, expected) => {
 });
 return;
 
-[SuppressMessage("ReSharper", "InvertIf")]
 string Press(string button, string number) {
     if (button.Length != 3) {
-        if (string.IsNullOrEmpty(number)) {
-            return number;
-        }
         if (button == "[bksp]") {
-            return number[..^1];
+            number = number[..^1];
+            return !string.IsNullOrEmpty(number) ? number : "0";
         }
         if (button.Contains("->")) {
             char from = button[1], to = button[^2];
@@ -47,6 +44,9 @@ string Press(string button, string number) {
         if (button.Contains('*')) {
             return (value * buttonValue).ToString();
         }
+    }
+    if (number == "0") {
+        number = "";
     }
     return number + button[1..2];
 }
