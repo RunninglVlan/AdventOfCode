@@ -4,7 +4,6 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
-Test.From = "Two Example";
 // https://adventofcode.com/2026/day/5
 Test.Run((input, part, expected) => {
     Microwave.Buttons = input.Split(' ');
@@ -24,7 +23,7 @@ static class Microwave {
         if (depth > 3 && part == 1 || current.Length > 4 && part == 2) {
             return;
         }
-        if (!Numbers.Add(current)) {
+        if (!Numbers.Add(current) && part == 2) {
             return;
         }
         foreach (string button in Buttons) {
