@@ -7,9 +7,9 @@ using System.Diagnostics.CodeAnalysis;
 // https://adventofcode.com/2026/day/5
 Test.Run((input, part, expected) => {
     Microwave.Buttons = input.Split(' ');
-    HashSet<int> numbers = [];
-    Microwave.PressButtons(Microwave.EMPTY, numbers);
-    int sum = numbers.Sum();
+    HashSet<string> numbers = [];
+    Microwave.PressButtons(Microwave.EMPTY, numbers, part);
+    int sum = numbers.Sum(int.Parse);
     Assert.ActualEqualsExpected(sum, expected);
 });
 
@@ -18,14 +18,14 @@ static class Microwave {
 
     public static string[] Buttons { get; set; } = null!;
 
-    public static void PressButtons(string current, HashSet<int> numbers, int depth = 0) {
-        if (depth == 3) {
-            numbers.Add(int.Parse(current));
+    public static void PressButtons(string current, HashSet<string> numbers, int part, int depth = 0) {
+        if (depth > 3 && part == 1 || current.Length > 4 && part == 2 || depth > 7) {
             return;
         }
+        numbers.Add(current);
         foreach (string button in Buttons) {
             string next = Press(button, current);
-            PressButtons(next, numbers, depth + 1);
+            PressButtons(next, numbers, part, depth + 1);
         }
     }
 
