@@ -1,20 +1,17 @@
 ﻿#!/usr/bin/env dotnet
 #:include ../generic/Test.cs
+#:include ../generic/Geometry.cs
 
 // https://adventofcode.com/2026/day/6
 Test.Run((input, part, expected) => {
     var wires = new Wires();
     wires.Read(input);
-    while (wires.Count > 1) {
-        wires.CutEdges();
-    }
-    Assert.ActualEqualsExpected(wires.FirstId, expected);
+    object result = part == 1 ? wires.MiddleId() : wires.Coordinates(2026);
+    Assert.ActualEqualsExpected(result, expected);
 });
 
 class Wires {
     readonly Dictionary<int, HashSet<int>> wireConnections = [];
-    public int Count => wireConnections.Count;
-    public int FirstId => wireConnections.First().Key;
 
     public void Read(string wires) {
         foreach (string wire in wires.Split(Environment.NewLine)) {
@@ -38,7 +35,14 @@ class Wires {
         }
     }
 
-    public void CutEdges() {
+    public object MiddleId() {
+        while (wireConnections.Count > 1) {
+            CutEdges();
+        }
+        return wireConnections.First().Key;
+    }
+
+    void CutEdges() {
         List<int> cut = [];
         HashSet<int> cutConnections = [];
         foreach ((int id, var connections) in wireConnections.Where(IsEdge)) {
@@ -55,5 +59,9 @@ class Wires {
         return;
 
         bool IsEdge(KeyValuePair<int, HashSet<int>> wire) => wire.Value.Count is 2 or 3;
+    }
+
+    public object Coordinates(int id) {
+        return Point.ZERO;
     }
 }
