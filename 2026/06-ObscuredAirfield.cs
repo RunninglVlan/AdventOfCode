@@ -1,7 +1,6 @@
 ﻿#!/usr/bin/env dotnet
 #:include ../generic/Test.cs
 
-Test.Until = "One";
 // https://adventofcode.com/2026/day/6
 Test.Run((input, part, expected) => {
     // 1: complete wire connections
@@ -21,15 +20,22 @@ Test.Run((input, part, expected) => {
             targetConnections.Add(sourceId);
         }
     }
-    // 2: remove edges - wires with 3 connections
-    List<int> removed = [];
-    HashSet<int> removedConnections = [];
-    foreach ((int id, var connections) in wireConnections.Where(it => it.Value.Count is 2 or 3)) {
-        wireConnections.Remove(id);
-        removed.Add(id);
-        removedConnections.UnionWith(connections);
-    }
-    // 3: update their connections - remove edges from their connections
     // repeat 2-3 until one wire remains
+    while (wireConnections.Count > 1) {
+        // 2: remove edges - wires with 3 connections
+        List<int> removed = [];
+        HashSet<int> removedConnections = [];
+        foreach ((int id, var connections) in wireConnections.Where(it => it.Value.Count is 2 or 3)) {
+            wireConnections.Remove(id);
+            removed.Add(id);
+            removedConnections.UnionWith(connections);
+        }
+        // 3: update their connections - remove edges from their connections
+        foreach (int removedConnection in removedConnections.Except(removed)) {
+            foreach (int id in removed) {
+                wireConnections[removedConnection].Remove(id);
+            }
+        }
+    }
     Assert.ActualEqualsExpected(wireConnections.First().Key, expected);
 });
