@@ -3,6 +3,7 @@
 #:include ../generic/Geometry.cs
 
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 
 // https://adventofcode.com/2026/day/6
 Test.Run((input, part, expected) => {
@@ -55,7 +56,6 @@ class Wires {
             point = BuildEdge(point);
         }
         grid[point] = wireConnections.First().Key;
-        Test.Log($"added wire {wireConnections.First().Key} at {point}");
         length = grid.Max(it => it.Key.X) + 1 - grid.Min(it => it.Key.X);
     }
 
@@ -64,7 +64,6 @@ class Wires {
         HashSet<int> edges = [];
         var direction = 0;
         var previous = 0;
-        // this corner needs to be nearby first corner
         int current = FirstCorner(corners, point);
         while (corners.Count > 0) {
             AddWire(current);
@@ -81,13 +80,13 @@ class Wires {
 
         void AddWire(int id) {
             grid[point] = id;
-            Test.Log($"added wire {id} at {point}");
             edges.Add(id);
             direction %= DIRECTIONS.Length;
             point += DIRECTIONS[direction];
         }
     }
 
+    [SuppressMessage("ReSharper", "ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator")]
     int FirstCorner(List<int> corners, Point point) {
         var previous = point - new Point(1, 1);
         if (!grid.TryGetValue(previous, out int id)) {
@@ -139,50 +138,17 @@ class Wires {
     }
 
     public object Coordinates(int id) {
-        Test.Log(WirePoint(1) - WirePoint(2));
-        Test.Log(WirePoint(1) - WirePoint(3));
-        Test.Log(CORRECT_ORIENTATION[1] - CORRECT_ORIENTATION[2]);
-        Test.Log(CORRECT_ORIENTATION[1] - CORRECT_ORIENTATION[3]);
-        Test.Log("original");
-        for (var y = 0; y < length; y++) {
-            var row = "";
-            for (var x = 0; x < length; x++) {
-                var point = new Point(x, y);
-                row += $"{grid[point]} {point}\t";
-            }
-            Test.Log(row);
-        }
-        Test.Log();
         for (var i = 0; i < 4; i++) {
-            PrintGrid();
             var offset = CORRECT_ORIENTATION[1] - WirePoint(1);
-            Test.Log($"offset: {offset}", 1);
-            var matches = 0;
-            foreach ((int light, var point) in CORRECT_ORIENTATION) {
-                if (point == offset + WirePoint(light)) {
-                    matches++;
-                    Test.Log($"{light} matches", 1);
-                }
-            }
-            if (matches == CORRECT_ORIENTATION.Count) {
+            if (CORRECT_ORIENTATION.All(it => it.Value == offset + WirePoint(it.Key))) {
                 return offset + WirePoint(id);
             }
             grid = TurnGridRight();
         }
-        Test.Log("flippedY");
         grid = FlipGridY();
         for (var i = 0; i < 4; i++) {
-            PrintGrid();
             var offset = CORRECT_ORIENTATION[1] - WirePoint(1);
-            Test.Log($"offset: {offset}", 1);
-            var matches = 0;
-            foreach ((int light, var point) in CORRECT_ORIENTATION) {
-                if (point == offset + WirePoint(light)) {
-                    matches++;
-                    Test.Log($"{light} matches", 1);
-                }
-            }
-            if (matches == CORRECT_ORIENTATION.Count) {
+            if (CORRECT_ORIENTATION.All(it => it.Value == offset + WirePoint(it.Key))) {
                 return offset + WirePoint(id);
             }
             grid = TurnGridRight();
@@ -191,20 +157,6 @@ class Wires {
     }
 
     Point WirePoint(int wireId) => grid.First(it => it.Value == wireId).Key;
-
-    void PrintGrid() {
-        var offset = CORRECT_ORIENTATION[1] - WirePoint(1);
-        for (var y = 0; y < length; y++) {
-            var row = "";
-            for (var x = 0; x < length; x++) {
-                var point = new Point(x, y);
-                int id = grid[point];
-                row += $"{id} {offset + point}\t";
-            }
-            Test.Log(row);
-        }
-        Test.Log();
-    }
 
     Dictionary<Point, int> TurnGridRight() {
         Dictionary<Point, int> rotated = [];
