@@ -3,39 +3,56 @@
 
 // https://adventofcode.com/2026/day/6
 Test.Run((input, part, expected) => {
-    // 1: complete wire connections
-    Dictionary<int, HashSet<int>> wireConnections = [];
-    foreach (string wireData in input.Split(Environment.NewLine)) {
-        string[] data = wireData.Split('-');
-        int sourceId = int.Parse(data.First());
-        var connections = data.Last().Split(',').Select(int.Parse);
-        if (!wireConnections.TryGetValue(sourceId, out var sourceConnections)) {
-            wireConnections[sourceId] = sourceConnections = [];
-        }
-        foreach (int targetId in connections) {
-            sourceConnections.Add(targetId);
-            if (!wireConnections.TryGetValue(targetId, out var targetConnections)) {
-                wireConnections[targetId] = targetConnections = [];
-            }
-            targetConnections.Add(sourceId);
-        }
+    var wires = new Wires();
+    wires.Read(input);
+    while (wires.Count > 1) {
+        wires.CutEdges();
     }
-    // repeat 2-3 until one wire remains
-    while (wireConnections.Count > 1) {
-        // 2: remove edges - wires with 3 connections
-        List<int> removed = [];
-        HashSet<int> removedConnections = [];
-        foreach ((int id, var connections) in wireConnections.Where(it => it.Value.Count is 2 or 3)) {
-            wireConnections.Remove(id);
-            removed.Add(id);
-            removedConnections.UnionWith(connections);
-        }
-        // 3: update their connections - remove edges from their connections
-        foreach (int removedConnection in removedConnections.Except(removed)) {
-            foreach (int id in removed) {
-                wireConnections[removedConnection].Remove(id);
-            }
-        }
-    }
-    Assert.ActualEqualsExpected(wireConnections.First().Key, expected);
+    Assert.ActualEqualsExpected(wires.FirstId, expected);
 });
+
+class Wires {
+    readonly Dictionary<int, HashSet<int>> wireConnections = [];
+    public int Count => wireConnections.Count;
+    public int FirstId => wireConnections.First().Key;
+
+    public void Read(string wires) {
+        foreach (string wire in wires.Split(Environment.NewLine)) {
+            string[] data = wire.Split('-');
+            int sourceId = int.Parse(data.First());
+            var sourceConnections = Connections(sourceId);
+            var connections = data.Last().Split(',').Select(int.Parse);
+            foreach (int targetId in connections) {
+                var targetConnections = Connections(targetId);
+                sourceConnections.Add(targetId);
+                targetConnections.Add(sourceId);
+            }
+        }
+        return;
+
+        HashSet<int> Connections(int id) {
+            if (!wireConnections.TryGetValue(id, out var connections)) {
+                wireConnections[id] = connections = [];
+            }
+            return connections;
+        }
+    }
+
+    public void CutEdges() {
+        List<int> cut = [];
+        HashSet<int> cutConnections = [];
+        foreach ((int id, var connections) in wireConnections.Where(IsEdge)) {
+            wireConnections.Remove(id);
+            cut.Add(id);
+            cutConnections.UnionWith(connections);
+        }
+        foreach (int cutConnection in cutConnections.Except(cut)) {
+            foreach (int id in cut) {
+                wireConnections[cutConnection].Remove(id);
+            }
+        }
+        return;
+
+        bool IsEdge(KeyValuePair<int, HashSet<int>> wire) => wire.Value.Count is 2 or 3;
+    }
+}
