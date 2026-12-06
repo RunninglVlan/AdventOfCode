@@ -46,10 +46,11 @@ class Wires {
             cut.Add(id);
             cutConnections.UnionWith(connections);
         }
-        foreach (int cutConnection in cutConnections.Except(cut)) {
-            foreach (int id in cut) {
-                wireConnections[cutConnection].Remove(id);
+        foreach (int cutConnection in cutConnections) {
+            if (!wireConnections.TryGetValue(cutConnection, out var connections)) {
+                continue;
             }
+            connections.ExceptWith(cut);
         }
         return;
 
