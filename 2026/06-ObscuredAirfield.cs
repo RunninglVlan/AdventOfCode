@@ -122,50 +122,21 @@ class Wires {
 
     public object Coordinates(int id) {
         for (var i = 0; i < 2; i++) {
-            PrintGrid();
-            if (PrintGrid(true)) {
-                Test.Log("found");
-                break;
+            var offset = CORRECT_ORIENTATION[1] - WirePoint(1);
+            if (CORRECT_ORIENTATION.All(it => it.Value == offset + WirePoint(it.Key))) {
+                return offset + WirePoint(id);
             }
             var rotated = TurnGridRight();
             grid = FlipGridY();
-            Test.Log("flipped");
-            PrintGrid();
-            if (PrintGrid(true)) {
-                Test.Log("found");
-                break;
+            offset = CORRECT_ORIENTATION[1] - WirePoint(1);
+            if (CORRECT_ORIENTATION.All(it => it.Value == offset + WirePoint(it.Key))) {
+                return offset + WirePoint(id);
             }
-            Test.Log("rotated");
             grid = rotated;
         }
-        var point1 = grid.First(it => it.Value == 1).Key;
-        var shift = CORRECT_ORIENTATION[1] - point1;
-        return shift + grid.First(it => it.Value == id).Key;
-    }
+        throw new UnreachableException();
 
-    bool PrintGrid(bool use1Shift = false) {
-        Point shift = default;
-        if (use1Shift) {
-            Test.Log("with 1 shift", 1);
-            var point1 = grid.First(it => it.Value == 1).Key;
-            shift = CORRECT_ORIENTATION[1] - point1;
-        }
-        var matches = 0;
-        for (var y = 0; y < length; y++) {
-            var row = "";
-            for (var x = 0; x < length; x++) {
-                var point = new Point(x, y);
-                int id = grid[point];
-                var shifted = shift + point;
-                if (CORRECT_ORIENTATION.TryGetValue(id, out var expectedPoint) && expectedPoint == shifted) {
-                    matches++;
-                }
-                row += $"{id} {shifted}\t";
-            }
-            Test.Log(row);
-            Test.Log();
-        }
-        return CORRECT_ORIENTATION.Count == matches;
+        Point WirePoint(int wireId) => grid.First(it => it.Value == wireId).Key;
     }
 
     Dictionary<Point, int> TurnGridRight() {
