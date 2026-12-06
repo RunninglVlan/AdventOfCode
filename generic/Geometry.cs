@@ -32,10 +32,10 @@
 }
 
 static class Screen {
-    static readonly Point UP = new(0, -1);
-    static readonly Point DOWN = new(0, 1);
-    static readonly Point LEFT = new(-1, 0);
-    static readonly Point RIGHT = new(1, 0);
+    public static readonly Point UP = new(0, -1);
+    public static readonly Point DOWN = new(0, 1);
+    public static readonly Point LEFT = new(-1, 0);
+    public static readonly Point RIGHT = new(1, 0);
 
     public static Point TurnRight(Point point) => new(-point.Y, point.X);
 
