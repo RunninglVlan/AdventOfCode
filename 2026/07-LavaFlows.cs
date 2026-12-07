@@ -18,7 +18,7 @@ class Instructions {
     readonly Dictionary<string, Point> known = [];
 
     public void Read(string instructions) {
-        values = [.. instructions.Split(Environment.NewLine).Select(IInstruction.From)];
+        values = [.. instructions.Split(Environment.NewLine).Select(IInstruction.Parse)];
     }
 
     public Point Search(string id) {
@@ -40,10 +40,10 @@ class Instructions {
     [SuppressMessage("ReSharper", "InvertIf")]
     bool TryProcess(int i) {
         switch (values[i]) {
-            case AtInstruction at:
+            case At at:
                 known[at.Id] = at.Point;
                 return true;
-            case FromInstruction from:
+            case From from:
                 if (known.TryGetValue(from.Id1, out var knownPoint)) {
                     known[from.Id] = knownPoint + from.Offset;
                     return true;
@@ -53,14 +53,14 @@ class Instructions {
                     return true;
                 }
                 return false;
-            case BetweenInstruction between:
+            case Between between:
                 return TryProcessBetween(i, between);
         }
         return false;
     }
 
     [SuppressMessage("ReSharper", "InvertIf")]
-    bool TryProcessBetween(int i, BetweenInstruction between) {
+    bool TryProcessBetween(int i, Between between) {
         if (known.TryGetValue(between.Id1, out var point1) && known.TryGetValue(between.Id2, out var point2)) {
             known[between.Id] = (point1 + point2) / 2;
             return true;
@@ -83,7 +83,7 @@ class Instructions {
     bool SamePointExists(int i, string idI, string unknownId, out string samePointId) {
         samePointId = null!;
         for (var j = 0; j < values.Count; j++) {
-            if (j == i || values[j] is not BetweenInstruction instruction || instruction.Id != idI) {
+            if (j == i || values[j] is not Between instruction || instruction.Id != idI) {
                 continue;
             }
             if (instruction.Id1 == unknownId) {
@@ -100,18 +100,18 @@ class Instructions {
 }
 
 interface IInstruction {
-    public static IInstruction From(string instruction) {
+    public static IInstruction Parse(string instruction) {
         return instruction.Split(' ') switch {
-            [var id, .., "at", var point] => new AtInstruction(id, Point.Parse(point)),
-            [var id, .., var point, "from", var id1] => new FromInstruction(id, Point.Parse(point), id1),
-            [var id, .., "between", var id1, "and", var id2] => new BetweenInstruction(id, id1, id2),
+            [var id, .., "at", var point] => new At(id, Point.Parse(point)),
+            [var id, .., var point, "from", var id1] => new From(id, Point.Parse(point), id1),
+            [var id, .., "between", var id1, "and", var id2] => new Between(id, id1, id2),
             _ => throw new UnreachableException()
         };
     }
 }
 
-readonly record struct AtInstruction(string Id, Point Point) : IInstruction;
+readonly record struct At(string Id, Point Point) : IInstruction;
 
-readonly record struct FromInstruction(string Id, Point Offset, string Id1) : IInstruction;
+readonly record struct From(string Id, Point Offset, string Id1) : IInstruction;
 
-readonly record struct BetweenInstruction(string Id, string Id1, string Id2) : IInstruction;
+readonly record struct Between(string Id, string Id1, string Id2) : IInstruction;
