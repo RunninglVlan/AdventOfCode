@@ -46,11 +46,8 @@ class Instructions {
             if (values[i] is not Between between) {
                 continue;
             }
-            if (known.TryGetValue(between.Id1, out var point1)) {
-                Test.Log($"{between.Id1} is known: {point1} - {string.Join(" ", values[i])}", 1);
-                values.RemoveAt(i);
-            } else if (known.TryGetValue(between.Id2, out var point2)) {
-                Test.Log($"{between.Id2} is known: {point2} - {string.Join(" ", values[i])}", 1);
+            if (known.ContainsKey(between.Id1) || known.ContainsKey(between.Id2)) {
+                Test.Log(string.Join(" ", values[i]), 1);
                 values.RemoveAt(i);
             }
         }
