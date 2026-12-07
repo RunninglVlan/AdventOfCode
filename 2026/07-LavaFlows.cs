@@ -22,13 +22,16 @@ class Instructions {
 
     public Point Search(string id) {
         Point point;
-        var counter = 1000;
-        while (!known.TryGetValue(id, out point) && --counter > 0) {
+        while (!known.TryGetValue(id, out point)) {
+            int before = values.Count;
             for (int i = values.Count - 1; i >= 0; i--) {
                 string[] instruction = values[i];
                 if (TryProcess(instruction)) {
                     values.RemoveAt(i);
                 }
+            }
+            if (values.Count == before) {
+                break;
             }
         }
         return point;
