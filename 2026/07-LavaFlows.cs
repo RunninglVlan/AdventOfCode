@@ -111,6 +111,12 @@ class Instructions {
         return false;
     }
 
+    /// From instructions
+    /// <list type="bullet">
+    ///   <item>MQTKJK is between DSBH and GDKP</item>
+    ///   <item>MQTKJK is between SJC and GDKP</item>
+    /// </list>
+    /// follows that DSBH and SJC share a point
     [SuppressMessage("ReSharper", "InvertIf")]
     bool SharesPoint(int i, string idI, string unknownId, out string id) {
         id = null!;
