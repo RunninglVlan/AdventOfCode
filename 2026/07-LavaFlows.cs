@@ -46,15 +46,15 @@ class Instructions {
             if (values[i] is not Between between) {
                 continue;
             }
-            if (known.ContainsKey(between.Id1) || known.ContainsKey(between.Id2)) {
-                Test.Log(values[i]);
+            if (known.ContainsKey(between.Id) || known.ContainsKey(between.Id1) || known.ContainsKey(between.Id2)) {
+                Test.Log($"{values[i]}: any is known");
                 values.RemoveAt(i);
             }
         }
         Test.Log($"processed: {total - values.Count}/{total}");
         Test.Log("remaining");
         foreach (var instruction in values) {
-            Test.Log(instruction);
+            Test.Log($"{instruction}: remaining");
         }
         return point;
     }
@@ -88,13 +88,13 @@ class Instructions {
             return true;
         }
         if (known.TryGetValue(between.Id1, out point1)) {
-            if (SamePointExists(i, between.Id, between.Id2, out string samePointId)) {
-                known[samePointId] = point1;
+            if (SharesPoint(i, between.Id, between.Id2, out string id)) {
+                known[id] = point1;
                 return true;
             }
         } else if (known.TryGetValue(between.Id2, out point2)) {
-            if (SamePointExists(i, between.Id, between.Id1, out string samePointId)) {
-                known[samePointId] = point2;
+            if (SharesPoint(i, between.Id, between.Id1, out string id)) {
+                known[id] = point2;
                 return true;
             }
         }
@@ -112,18 +112,18 @@ class Instructions {
     }
 
     [SuppressMessage("ReSharper", "InvertIf")]
-    bool SamePointExists(int i, string idI, string unknownId, out string samePointId) {
-        samePointId = null!;
+    bool SharesPoint(int i, string idI, string unknownId, out string id) {
+        id = null!;
         for (var j = 0; j < values.Count; j++) {
-            if (j == i || values[j] is not Between instruction || instruction.Id != idI) {
+            if (j == i || values[j] is not Between between || between.Id != idI) {
                 continue;
             }
-            if (instruction.Id1 == unknownId) {
-                samePointId = instruction.Id2;
+            if (between.Id1 == unknownId) {
+                id = between.Id2;
                 return true;
             }
-            if (instruction.Id2 == unknownId) {
-                samePointId = instruction.Id1;
+            if (between.Id2 == unknownId) {
+                id = between.Id1;
                 return true;
             }
         }
