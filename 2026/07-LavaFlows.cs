@@ -96,6 +96,10 @@ class Instructions {
                 known[between.Id1] = point * 2 - point2;
                 return true;
             }
+            if (SharesPoint(i, between.Id1, between.Id2, out string id)) {
+                known[id] = point;
+                return true;
+            }
         } else if (known.TryGetValue(between.Id1, out point1)) {
             if (SharesPoint(i, between.Id, between.Id2, out string id)) {
                 known[id] = point1;
@@ -114,21 +118,35 @@ class Instructions {
     /// <list type="bullet">
     ///   <item>MQTKJK is between DSBH and GDKP</item>
     ///   <item>MQTKJK is between SJC and GDKP</item>
+    ///   <item>VQF is between GWMHFB and GDJD</item>
+    ///   <item>VQF is between RGCF and GWMHFB</item>
     /// </list>
-    /// follows that DSBH and SJC share a point
+    /// follows that DSBH with SJC share a point, and GDJD with RGCF too.
+    /// From instructions
+    /// <list type="bullet">
+    ///   <item>WKTCG is between VDQTK and JBMPJ</item>
+    ///   <item>TNBP is between VDQTK and JBMPJ</item>
+    ///   <item>GDPVG is between VHGGV and GNPCWS</item>
+    ///   <item>BQVQWT is between GNPCWS and VHGGV</item>
+    /// </list>
+    /// follows that WKTCG with TNBP share a point, and GDPVG with BQVQWT too.
     [SuppressMessage("ReSharper", "InvertIf")]
     bool SharesPoint(int i, string id1, string id2, out string id) {
         id = null!;
         for (var j = 0; j < values.Count; j++) {
-            if (j == i || values[j] is not Between between || between.Id != id1) {
+            if (j == i || values[j] is not Between between) {
                 continue;
             }
-            if (between.Id1 == id2) {
+            if (between.Id == id1 && between.Id1 == id2) {
                 id = between.Id2;
                 return true;
             }
-            if (between.Id2 == id2) {
+            if (between.Id == id1 && between.Id2 == id2) {
                 id = between.Id1;
+                return true;
+            }
+            if (between.Id1 == id1 && between.Id2 == id2 || between.Id2 == id1 && between.Id1 == id2) {
+                id = between.Id;
                 return true;
             }
         }
