@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
+Test.From = "Two";
 // https://adventofcode.com/2026/day/7
 Test.Run((input, part, expected) => {
     var instructions = new Instructions();
@@ -22,7 +23,9 @@ class Instructions {
     }
 
     public Point Search(string id) {
+        Test.Log($"searching: {id}");
         Point point;
+        int total = values.Count;
         while (!known.TryGetValue(id, out point)) {
             int before = values.Count;
             for (int i = values.Count - 1; i >= 0; i--) {
@@ -33,6 +36,28 @@ class Instructions {
             if (values.Count == before) {
                 break;
             }
+        }
+        Test.Log($"processed: {total - values.Count}/{total}");
+        foreach (var pair in known) {
+            Test.Log(pair);
+        }
+        Test.Log("any is known");
+        for (int i = values.Count - 1; i >= 0; i--) {
+            if (values[i] is not Between between) {
+                continue;
+            }
+            if (known.TryGetValue(between.Id1, out var point1)) {
+                Test.Log($"{between.Id1} is known: {point1} - {string.Join(" ", values[i])}", 1);
+                values.RemoveAt(i);
+            } else if (known.TryGetValue(between.Id2, out var point2)) {
+                Test.Log($"{between.Id2} is known: {point2} - {string.Join(" ", values[i])}", 1);
+                values.RemoveAt(i);
+            }
+        }
+        Test.Log($"processed: {total - values.Count}/{total}");
+        Test.Log("remaining");
+        foreach (var instruction in values) {
+            Test.Log(string.Join(" ", instruction), 1);
         }
         return point;
     }
