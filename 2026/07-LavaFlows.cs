@@ -6,8 +6,10 @@
 Test.Run((input, part, expected) => {
     var instructions = input.Split(Environment.NewLine).Select(it => it.Split(' ')).ToList();
     Dictionary<string, Point> known = [];
-    Point shovelPosition;
-    while (!known.TryGetValue("SHOVEL", out shovelPosition)) {
+    string search = part == 1 ? "SHOVEL" : "X";
+    Point position;
+    var counter = 1000;
+    while (!known.TryGetValue(search, out position) && --counter > 0) {
         for (int i = instructions.Count - 1; i >= 0; i--) {
             string[] instruction = instructions[i];
             if (TryProcess(instruction, known)) {
@@ -15,7 +17,7 @@ Test.Run((input, part, expected) => {
             }
         }
     }
-    Assert.ActualEqualsExpected(shovelPosition, expected);
+    Assert.ActualEqualsExpected(position, expected);
 });
 return;
 
