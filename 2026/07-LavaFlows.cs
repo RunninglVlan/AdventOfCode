@@ -47,14 +47,14 @@ class Instructions {
                 continue;
             }
             if (known.ContainsKey(between.Id1) || known.ContainsKey(between.Id2)) {
-                Test.Log(string.Join(" ", values[i]), 1);
+                Test.Log(values[i]);
                 values.RemoveAt(i);
             }
         }
         Test.Log($"processed: {total - values.Count}/{total}");
         Test.Log("remaining");
         foreach (var instruction in values) {
-            Test.Log(string.Join(" ", instruction), 1);
+            Test.Log(instruction);
         }
         return point;
     }
@@ -142,8 +142,14 @@ interface IInstruction {
     }
 }
 
-readonly record struct At(string Id, Point Point) : IInstruction;
+readonly record struct At(string Id, Point Point) : IInstruction {
+    public override string ToString() => $"{Id} is at {Point}";
+}
 
-readonly record struct From(string Id, Point Offset, string Id1) : IInstruction;
+readonly record struct From(string Id, Point Offset, string Id1) : IInstruction {
+    public override string ToString() => $"{Id} is {Offset} from {Id1}";
+}
 
-readonly record struct Between(string Id, string Id1, string Id2) : IInstruction;
+readonly record struct Between(string Id, string Id1, string Id2) : IInstruction {
+    public override string ToString() => $"{Id} is between {Id1} and {Id2}";
+}
