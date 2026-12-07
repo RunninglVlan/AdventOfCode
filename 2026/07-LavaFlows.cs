@@ -2,6 +2,7 @@
 #:include ../generic/Test.cs
 #:include ../generic/Geometry.cs
 
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
 // https://adventofcode.com/2026/day/7
@@ -13,11 +14,11 @@ Test.Run((input, part, expected) => {
 });
 
 class Instructions {
-    List<string[]> values = null!;
+    List<IInstruction> values = null!;
     readonly Dictionary<string, Point> known = [];
 
     public void Read(string instructions) {
-        values = [.. instructions.Split(Environment.NewLine).Select(it => it.Split(' '))];
+        values = [.. instructions.Split(Environment.NewLine).Select(IInstruction.From)];
     }
 
     public Point Search(string id) {
@@ -39,65 +40,78 @@ class Instructions {
     [SuppressMessage("ReSharper", "InvertIf")]
     bool TryProcess(int i) {
         switch (values[i]) {
-            case [var id, .., "at", var point]:
-                known[id] = Point.Parse(point);
+            case AtInstruction at:
+                known[at.Id] = at.Point;
                 return true;
-            case [var id, .., var point, "from", var id1]:
-                if (known.TryGetValue(id1, out var knownPoint)) {
-                    known[id] = knownPoint + Point.Parse(point);
+            case FromInstruction from:
+                if (known.TryGetValue(from.Id1, out var knownPoint)) {
+                    known[from.Id] = knownPoint + from.Offset;
                     return true;
                 }
-                if (known.TryGetValue(id, out knownPoint)) {
-                    known[id1] = knownPoint - Point.Parse(point);
+                if (known.TryGetValue(from.Id, out knownPoint)) {
+                    known[from.Id1] = knownPoint - from.Offset;
                     return true;
                 }
                 return false;
-            case var _ when IsBetween(values[i], out string id, out string id1, out string id2):
-                if (known.TryGetValue(id1, out var point1) && known.TryGetValue(id2, out var point2)) {
-                    known[id] = (point1 + point2) / 2;
-                    return true;
-                }
-                if (known.TryGetValue(id1, out point1)) {
-                    if (SamePointExists(i, id, id2, out string samePointId)) {
-                        known[samePointId] = point1;
-                        return true;
-                    }
-                } else if (known.TryGetValue(id2, out point2)) {
-                    if (SamePointExists(i, id, id1, out string samePointId)) {
-                        known[samePointId] = point2;
-                        return true;
-                    }
-                }
-                return false;
+            case BetweenInstruction between:
+                return TryProcessBetween(i, between);
         }
         return false;
     }
 
-    static bool IsBetween(string[] instruction, out string outId, out string outId1, out string outId2) {
-        outId = outId1 = outId2 = null!;
-        if (instruction is not [var id, .., "between", var id1, "and", var id2]) {
-            return false;
+    [SuppressMessage("ReSharper", "InvertIf")]
+    bool TryProcessBetween(int i, BetweenInstruction between) {
+        if (known.TryGetValue(between.Id1, out var point1) && known.TryGetValue(between.Id2, out var point2)) {
+            known[between.Id] = (point1 + point2) / 2;
+            return true;
         }
-        (outId, outId1, outId2) = (id, id1, id2);
-        return true;
+        if (known.TryGetValue(between.Id1, out point1)) {
+            if (SamePointExists(i, between.Id, between.Id2, out string samePointId)) {
+                known[samePointId] = point1;
+                return true;
+            }
+        } else if (known.TryGetValue(between.Id2, out point2)) {
+            if (SamePointExists(i, between.Id, between.Id1, out string samePointId)) {
+                known[samePointId] = point2;
+                return true;
+            }
+        }
+        return false;
     }
 
     [SuppressMessage("ReSharper", "InvertIf")]
     bool SamePointExists(int i, string idI, string unknownId, out string samePointId) {
         samePointId = null!;
         for (var j = 0; j < values.Count; j++) {
-            if (j == i || !IsBetween(values[j], out string id, out string id1, out string id2) || id != idI) {
+            if (j == i || values[j] is not BetweenInstruction instruction || instruction.Id != idI) {
                 continue;
             }
-            if (id1 == unknownId) {
-                samePointId = id2;
+            if (instruction.Id1 == unknownId) {
+                samePointId = instruction.Id2;
                 return true;
             }
-            if (id2 == unknownId) {
-                samePointId = id1;
+            if (instruction.Id2 == unknownId) {
+                samePointId = instruction.Id1;
                 return true;
             }
         }
         return false;
     }
 }
+
+interface IInstruction {
+    public static IInstruction From(string instruction) {
+        return instruction.Split(' ') switch {
+            [var id, .., "at", var point] => new AtInstruction(id, Point.Parse(point)),
+            [var id, .., var point, "from", var id1] => new FromInstruction(id, Point.Parse(point), id1),
+            [var id, .., "between", var id1, "and", var id2] => new BetweenInstruction(id, id1, id2),
+            _ => throw new UnreachableException()
+        };
+    }
+}
+
+readonly record struct AtInstruction(string Id, Point Point) : IInstruction;
+
+readonly record struct FromInstruction(string Id, Point Offset, string Id1) : IInstruction;
+
+readonly record struct BetweenInstruction(string Id, string Id1, string Id2) : IInstruction;
