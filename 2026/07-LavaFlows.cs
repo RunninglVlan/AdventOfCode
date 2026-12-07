@@ -101,6 +101,16 @@ class Instructions {
                 return true;
             }
         }
+        if (known.TryGetValue(between.Id, out var point)) {
+            if (known.TryGetValue(between.Id1, out point1)) {
+                known[between.Id2] = point * 2 - point1;
+                return true;
+            }
+            if (known.TryGetValue(between.Id2, out point2)) {
+                known[between.Id1] = point * 2 - point2;
+                return true;
+            }
+        }
         return false;
     }
 
