@@ -87,17 +87,6 @@ class Instructions {
             known[between.Id] = (point1 + point2) / 2;
             return true;
         }
-        if (known.TryGetValue(between.Id1, out point1)) {
-            if (SharesPoint(i, between.Id, between.Id2, out string id)) {
-                known[id] = point1;
-                return true;
-            }
-        } else if (known.TryGetValue(between.Id2, out point2)) {
-            if (SharesPoint(i, between.Id, between.Id1, out string id)) {
-                known[id] = point2;
-                return true;
-            }
-        }
         if (known.TryGetValue(between.Id, out var point)) {
             if (known.TryGetValue(between.Id1, out point1)) {
                 known[between.Id2] = point * 2 - point1;
@@ -105,6 +94,16 @@ class Instructions {
             }
             if (known.TryGetValue(between.Id2, out point2)) {
                 known[between.Id1] = point * 2 - point2;
+                return true;
+            }
+        } else if (known.TryGetValue(between.Id1, out point1)) {
+            if (SharesPoint(i, between.Id, between.Id2, out string id)) {
+                known[id] = point1;
+                return true;
+            }
+        } else if (known.TryGetValue(between.Id2, out point2)) {
+            if (SharesPoint(i, between.Id, between.Id1, out string id)) {
+                known[id] = point2;
                 return true;
             }
         }
@@ -118,17 +117,17 @@ class Instructions {
     /// </list>
     /// follows that DSBH and SJC share a point
     [SuppressMessage("ReSharper", "InvertIf")]
-    bool SharesPoint(int i, string idI, string unknownId, out string id) {
+    bool SharesPoint(int i, string id1, string id2, out string id) {
         id = null!;
         for (var j = 0; j < values.Count; j++) {
-            if (j == i || values[j] is not Between between || between.Id != idI) {
+            if (j == i || values[j] is not Between between || between.Id != id1) {
                 continue;
             }
-            if (between.Id1 == unknownId) {
+            if (between.Id1 == id2) {
                 id = between.Id2;
                 return true;
             }
-            if (between.Id2 == unknownId) {
+            if (between.Id2 == id2) {
                 id = between.Id1;
                 return true;
             }
