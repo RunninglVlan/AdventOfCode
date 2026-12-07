@@ -14,6 +14,13 @@
         TOP_RIGHT, TOP_LEFT, BOTTOM_RIGHT, BOTTOM_LEFT
     ];
 
+    public static Point Parse(string point) {
+        string[] data = point.Split(',');
+        string x = data.First();
+        string y = data.Last();
+        return new Point(int.Parse(x), int.Parse(y));
+    }
+
     public Point TurnLeft() => new(-Y, X);
     public Point TurnRight() => new(Y, -X);
 
@@ -27,6 +34,7 @@
 
     public static Point operator +(Point a, Point b) => new(a.X + b.X, a.Y + b.Y);
     public static Point operator -(Point a, Point b) => new(a.X - b.X, a.Y - b.Y);
+    public static Point operator /(Point a, int value) => new(a.X / value, a.Y / value);
 
     public override string ToString() => $"{X},{Y}";
 }
