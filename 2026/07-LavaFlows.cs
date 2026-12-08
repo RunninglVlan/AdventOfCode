@@ -9,6 +9,7 @@ using System.Diagnostics.CodeAnalysis;
 // todo: maybe start with between instructions that have any known point
 // todo: and add related instructions up to some max?
 // todo: remove debug
+// todo: update progress, check solution megathread
 /*
 [THF, 20187,17273]
 THF is between NPP and MBT
