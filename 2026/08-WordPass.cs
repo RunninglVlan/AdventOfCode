@@ -4,53 +4,50 @@
 
 // https://adventofcode.com/2026/day/8
 Test.Run((input, part, expected) => {
-    long offset = part == 1 ? 0 : 100_000_000_000_000;
-    var password = Password.Parse(input, offset);
-    var current = password.Seed.ToList();
+    (string seed, int passwordStart, int passwordLength) = Parse(input);
+    var value = seed.ToList();
     if (part == 1) {
-        for (var leftStart = 0; current.Count < password.End; leftStart++) {
-            int leftEnd = leftStart * 2 + 1;
-            var left = current[leftStart..leftEnd];
-            left.Reverse();
-            current.AddRange(left);
-        }
-        var start = (int)password.Start;
-        var end = (int)password.End;
-        var finalPassword = current[start..end];
-        Assert.ActualEqualsExpected(string.Concat(finalPassword), expected);
+        Extend(value, passwordStart + passwordLength);
     } else {
-        long currentCount = current.Count;
-        int leftStart = 0;
-        long rightOffset;
-        for (;; leftStart++) {
-            rightOffset = currentCount;
-            currentCount += leftStart + 1;
-            if (password.Start < currentCount) {
-                break;
-            }
-        }
-        int leftEnd = leftStart * 2 + 1;
-        for (var i = 0; current.Count < leftEnd; i++) {
-            int lol = i * 2 + 1;
-            var left = current[i..lol];
-            left.Reverse();
-            current.AddRange(left);
-        }
-        var right = current[leftStart..leftEnd];
-        right.Reverse();
-        var start = (int)(password.Start - rightOffset);
-        var end = (int)(password.End - rightOffset);
-        var finalPassword = right[start..end];
-        Assert.ActualEqualsExpected(string.Concat(finalPassword), expected);
+        const long offset = 100_000_000_000_000;
+        long start = passwordStart + offset;
+        // password is contained in some reversed block of the string
+        (int sourceStart, long reversedStart) = FindBlock(value.Count, start);
+        // extend string to that block
+        int sourceEnd = sourceStart * 2 + 1;
+        Extend(value, sourceEnd);
+        // then reverse it to get to password
+        value = value[sourceStart..sourceEnd];
+        value.Reverse();
+        passwordStart = (int)(start - reversedStart);
     }
+    var password = value.GetRange(passwordStart, passwordLength);
+    Assert.ActualEqualsExpected(string.Concat(password), expected);
 });
+return;
 
-readonly record struct Password(string Seed, long Start, long End) {
-    public static Password Parse(string input, long offset) {
-        string[] data = input.Split(Environment.NewLine);
-        string seed = data[0].Split(' ').Last();
-        long start = data[1].Split(' ').Last().ToInt() - 1 + offset;
-        long length = data[2].Split(' ').Last().ToInt();
-        return new Password(seed, start, start + length);
+(string seed, int passwordStart, int passwordEnd) Parse(string input) {
+    string[] data = input.Split(Environment.NewLine);
+    string seed = data[0].Split(' ').Last();
+    int start = data[1].Split(' ').Last().ToInt() - 1;
+    int length = data[2].Split(' ').Last().ToInt();
+    return (seed, start, length);
+}
+
+void Extend(List<char> value, int max) {
+    for (var start = 0; value.Count < max; start++) {
+        var source = value.GetRange(start, start + 1);
+        source.Reverse();
+        value.AddRange(source);
     }
+}
+
+(int i, long blockStart) FindBlock(long length, long required) {
+    var i = 0;
+    long blockStart = 0;
+    for (; required > blockStart + i; i++) {
+        length += i + 1;
+        blockStart = length;
+    }
+    return (i, blockStart);
 }
