@@ -299,14 +299,14 @@ interface IInstruction {
     }
 }
 
-readonly record struct At(string Id, Point Point) : IInstruction {
+record At(string Id, Point Point) : IInstruction {
     public override string ToString() => $"{Id} is at {Point}";
 }
 
-readonly record struct From(string Id, Point Offset, string Id1) : IInstruction {
+record From(string Id, Point Offset, string Id1) : IInstruction {
     public override string ToString() => $"{Id} is {Offset} from {Id1}";
 }
 
-readonly record struct Between(string Id, string Id1, string Id2) : IInstruction {
+record Between(string Id, string Id1, string Id2) : IInstruction {
     public override string ToString() => $"{Id} is between {Id1} and {Id2}";
 }
