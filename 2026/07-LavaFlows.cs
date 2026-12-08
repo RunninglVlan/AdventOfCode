@@ -158,11 +158,11 @@ class Instructions {
         values = [.. instructions.Split(Environment.NewLine).Select(IInstruction.Parse)];
     }
 
-    public Point Search(string id) {
-        Test.Log($"searching: {id}");
-        Point point;
+    public Point Search(string searchId) {
+        Test.Log($"searching: {searchId}");
+        Point foundPoint;
         int total = values.Count;
-        while (!known.TryGetValue(id, out point)) {
+        while (!known.TryGetValue(searchId, out foundPoint)) {
             int before = values.Count;
             for (int i = values.Count - 1; i >= 0; i--) {
                 if (TryProcess(i)) {
@@ -192,7 +192,7 @@ class Instructions {
         foreach (var instruction in values) {
             Test.Log($"{instruction}: remaining");
         }
-        return point;
+        return foundPoint;
     }
 
     [SuppressMessage("ReSharper", "InvertIf")]
