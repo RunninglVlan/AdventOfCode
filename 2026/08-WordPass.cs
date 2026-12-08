@@ -7,10 +7,10 @@ Test.Run((input, part, expected) => {
     var password = Password.Parse(input);
     var current = password.Seed.ToList();
     for (var i = 0; current.Count < password.End; i++) {
-        int length = i + 1;
-        for (int j = i + length - 1; j >= i; j--) {
-            current.Add(current[j]);
-        }
+        int leftEnd = i * 2 + 1;
+        var left = current[i..leftEnd];
+        left.Reverse();
+        current.AddRange(left);
     }
     var finalPassword = current[password.Start..password.End];
     Assert.ActualEqualsExpected(string.Concat(finalPassword), expected);
