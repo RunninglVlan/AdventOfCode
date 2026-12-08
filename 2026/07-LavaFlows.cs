@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
+if (false) {
 // todo: figure out how to populate matrix to process more instructions
 // todo: maybe start with between instructions that have any known point
 // todo: and add related instructions up to some max?
@@ -49,93 +50,94 @@ P(WCJFFW) * 2 - P(CFN) = P(BWDND)
      WCJFFW = 20258,17193
  */
 
-var myMatrix = BuildMatrix();
-Test.Log("original");
-LogMatrix(myMatrix, 6, 4);
-SolveMatrix(myMatrix, 6, 4);
-Test.Log("solved");
-LogMatrix(myMatrix, 6, 4);
-return;
-
-Point[,] BuildMatrix() {
-    var matrix = new Point[6, 4];
-    int x = 0, y = 0;
-    matrix[x++, y] = Point.ONE;
-    matrix[x++, y] = Point.ONE * -1;
-    matrix[x++, y] = Point.ZERO;
-    matrix[x++, y] = Point.ZERO;
-    matrix[x++, y] = Point.ZERO;
-    matrix[x, y++] = new Point(71, -80);
-    x = 0;
-    matrix[x++, y] = Point.ZERO;
-    matrix[x++, y] = Point.ZERO;
-    matrix[x++, y] = Point.ONE;
-    matrix[x++, y] = Point.ONE * -1;
-    matrix[x++, y] = Point.ZERO;
-    matrix[x, y++] = new Point(-71, 80);
-    x = 0;
-    matrix[x++, y] = Point.ONE * -1;
-    matrix[x++, y] = Point.ZERO;
-    matrix[x++, y] = Point.ZERO;
-    matrix[x++, y] = Point.ONE * -1;
-    matrix[x++, y] = Point.ONE * 2;
-    matrix[x, y++] = Point.ZERO;
-    x = 0;
-    matrix[x++, y] = Point.ZERO;
-    matrix[x++, y] = Point.ONE;
-    matrix[x++, y] = Point.ONE;
-    matrix[x++, y] = Point.ZERO;
-    matrix[x++, y] = Point.ZERO;
-    matrix[x, y] = new Point(20187, 17273) * 2;
-    return matrix;
-}
-
-void SolveMatrix(Point[,] matrix, int width, int height) {
-    for (int x = 0, y = 0; x < width && y < height; x++, y++) {
-        if (matrix[x, y] == Point.ZERO) {
-            Swap2Rows(x, y);
-        }
-        for (int yBelow = y + 1; yBelow < height; yBelow++) {
-            if (matrix[x, yBelow] != Point.ZERO) {
-                SubtractMultipleOfRow(x, yBelow);
-            }
-        }
-    }
+    var myMatrix = BuildMatrix();
+    Test.Log("original");
+    LogMatrix(myMatrix, 6, 4);
+    SolveMatrix(myMatrix, 6, 4);
+    Test.Log("solved");
+    LogMatrix(myMatrix, 6, 4);
     return;
 
-    void Swap2Rows(int pivotX, int pivotY) {
-        if (!TryFindRow(pivotX, pivotY, +1, out int y)) {
-            return;
+    Point[,] BuildMatrix() {
+        var matrix = new Point[6, 4];
+        int x = 0, y = 0;
+        matrix[x++, y] = Point.ONE;
+        matrix[x++, y] = Point.ONE * -1;
+        matrix[x++, y] = Point.ZERO;
+        matrix[x++, y] = Point.ZERO;
+        matrix[x++, y] = Point.ZERO;
+        matrix[x, y++] = new Point(71, -80);
+        x = 0;
+        matrix[x++, y] = Point.ZERO;
+        matrix[x++, y] = Point.ZERO;
+        matrix[x++, y] = Point.ONE;
+        matrix[x++, y] = Point.ONE * -1;
+        matrix[x++, y] = Point.ZERO;
+        matrix[x, y++] = new Point(-71, 80);
+        x = 0;
+        matrix[x++, y] = Point.ONE * -1;
+        matrix[x++, y] = Point.ZERO;
+        matrix[x++, y] = Point.ZERO;
+        matrix[x++, y] = Point.ONE * -1;
+        matrix[x++, y] = Point.ONE * 2;
+        matrix[x, y++] = Point.ZERO;
+        x = 0;
+        matrix[x++, y] = Point.ZERO;
+        matrix[x++, y] = Point.ONE;
+        matrix[x++, y] = Point.ONE;
+        matrix[x++, y] = Point.ZERO;
+        matrix[x++, y] = Point.ZERO;
+        matrix[x, y] = new Point(20187, 17273) * 2;
+        return matrix;
+    }
+
+    void SolveMatrix(Point[,] matrix, int width, int height) {
+        for (int x = 0, y = 0; x < width && y < height; x++, y++) {
+            if (matrix[x, y] == Point.ZERO) {
+                Swap2Rows(x, y);
+            }
+            for (int yBelow = y + 1; yBelow < height; yBelow++) {
+                if (matrix[x, yBelow] != Point.ZERO) {
+                    SubtractMultipleOfRow(x, yBelow);
+                }
+            }
         }
-        for (var x = 0; x < width; x++) {
-            (matrix[x, pivotY], matrix[x, y]) = (matrix[x, y], matrix[x, pivotY]);
+        return;
+
+        void Swap2Rows(int pivotX, int pivotY) {
+            if (!TryFindRow(pivotX, pivotY, +1, out int y)) {
+                return;
+            }
+            for (var x = 0; x < width; x++) {
+                (matrix[x, pivotY], matrix[x, y]) = (matrix[x, y], matrix[x, pivotY]);
+            }
+        }
+
+        void SubtractMultipleOfRow(int pivotX, int cellY) {
+            TryFindRow(pivotX, cellY, -1, out int y);
+            var multiple = matrix[pivotX, cellY] / matrix[pivotX, y];
+            for (var x = 0; x < width; x++) {
+                matrix[x, cellY] -= matrix[x, y] * multiple;
+            }
+        }
+
+        bool TryFindRow(int x, int y, int direction, out int row) {
+            row = y + direction;
+            while (row < height && matrix[x, row] == Point.ZERO) {
+                row += direction;
+            }
+            return row < height;
         }
     }
 
-    void SubtractMultipleOfRow(int pivotX, int cellY) {
-        TryFindRow(pivotX, cellY, -1, out int y);
-        var multiple = matrix[pivotX, cellY] / matrix[pivotX, y];
-        for (var x = 0; x < width; x++) {
-            matrix[x, cellY] -= matrix[x, y] * multiple;
+    void LogMatrix(Point[,] matrix, int width, int height) {
+        for (var y = 0; y < height; y++) {
+            var row = "";
+            for (var x = 0; x < width; x++) {
+                row += matrix[x, y] + "\t";
+            }
+            Test.Log(row);
         }
-    }
-
-    bool TryFindRow(int x, int y, int direction, out int row) {
-        row = y + direction;
-        while (row < height && matrix[x, row] == Point.ZERO) {
-            row += direction;
-        }
-        return row < height;
-    }
-}
-
-void LogMatrix(Point[,] matrix, int width, int height) {
-    for (var y = 0; y < height; y++) {
-        var row = "";
-        for (var x = 0; x < width; x++) {
-            row += matrix[x, y] + "\t";
-        }
-        Test.Log(row);
     }
 }
 
