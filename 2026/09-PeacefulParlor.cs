@@ -43,18 +43,20 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
     }
 
     bool IsCorner(Point point, out char corner) {
-        var obstructions = new bool[4];
+        var deadEnds = new bool[4];
         for (var i = 0; i < Screen.Directions4.Length; i++) {
-            var neighbor = point + Screen.Directions4[i];
-            if (!tiles.TryGetValue(neighbor, out char tile) || tile == Tiles.OBSTRUCTION) {
-                obstructions[i] = true;
+            var direction = Screen.Directions4[i];
+            var neighbor = point + direction;
+            if (!tiles.TryGetValue(neighbor, out char tile) || !Tiles.HasConnection(tile, direction)) {
+                deadEnds[i] = true;
             }
         }
         corner = '\0';
-        if (obstructions.Count(it => it) != 2) {
+        if (deadEnds.Count(it => it) != 2) {
             return false;
         }
-        corner = obstructions switch {
+        // RIGHT, LEFT, UP, DOWN
+        corner = deadEnds switch {
             [false, true, true, false] => Tiles.TOP_LEFT,
             [true, false, true, false] => Tiles.TOP_RIGHT,
             [false, true, false, true] => Tiles.BOTTOM_LEFT,
@@ -91,4 +93,17 @@ static class Tiles {
     public const char BOTTOM_RIGHT = 'J';
 
     public static bool IsDamaged(char tile) => tile == DAMAGED;
+
+    public static bool HasConnection(char tile, Point direction) {
+        return tile switch {
+            DAMAGED => true,
+            VERTICAL => direction == Screen.LEFT || direction == Screen.RIGHT,
+            HORIZONTAL => direction == Screen.UP || direction == Screen.DOWN,
+            TOP_LEFT => direction == Screen.UP || direction == Screen.LEFT,
+            TOP_RIGHT => direction == Screen.UP || direction == Screen.RIGHT,
+            BOTTOM_LEFT => direction == Screen.DOWN || direction == Screen.LEFT,
+            BOTTOM_RIGHT => direction == Screen.DOWN || direction == Screen.RIGHT,
+            _ => false
+        };
+    }
 }
