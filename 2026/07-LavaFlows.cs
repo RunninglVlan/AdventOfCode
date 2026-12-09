@@ -5,142 +5,6 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
-if (false) {
-// todo: figure out how to populate matrix to process more instructions
-// todo: maybe start with between instructions that have any known point
-// todo: and add related instructions up to some max?
-// todo: remove debug
-// todo: update progress, check solution megathread
-/*
-[THF, 20187,17273]
-THF is between NPP and MBT
-BWDND is 71,-80 from NPP
-MBT is -71,80 from CFN
-WCJFFW is between BWDND and CFN
-
-    P(BWDND) = P(NPP) + 71,-80
-P(BWDND) + -71,80 = P(NPP)
-    P(MBT) = P(CFN) + -71,80
-P(MBT) = P(CFN) + -71,80
-    P(WCJFFW) = (P(BWDND) + P(CFN)) / 2
-P(WCJFFW) * 2 = (P(BWDND) + P(CFN)) * 2 / 2
-P(WCJFFW) * 2 = P(BWDND) + P(CFN)
-P(WCJFFW) * 2 - P(CFN) = P(BWDND)
-    P(THF) = (P(NPP) + P(MBT)) / 2
-20187,17273 = (P(NPP) + P(MBT)) / 2
-20187,17273 = (P(BWDND) + -71,80 + P(MBT)) / 2
-20187,17273 = (P(BWDND) + -71,80 + P(CFN) + -71,80) / 2
-20187,17273 = (P(WCJFFW) * 2 - P(CFN) + -71,80 + P(CFN) + -71,80) / 2
-20187,17273 = (P(WCJFFW) * 2 + -71,80 + -71,80) / 2
-20187,17273 = (P(WCJFFW) * 2 + -71,80 * 2) / 2
-20187,17273 = P(WCJFFW) -71,80
-20187,17273 + 71,-80 = P(WCJFFW)
-20258,17193 = P(WCJFFW)
- */
-/*
-4 equations
-5 unknowns: BWDND, NPP, MBT, CFN, WCJFFW
-
-     1*BWDND + -1*NPP + 0     +  0     + 0        = 71,-80
-     0       +  0     + 1*MBT + -1*CFN + 0        = -71,80
-    -1*BWDND +  0     + 0     + -1*CFN + 2*WCJFFW = 0
-     0       +  1*NPP + 1*MBT +  0     + 0        = 2*(20187,17273)
-
-     2*WCJFFW = 40516,34386
-     WCJFFW = 20258,17193
- */
-
-    var myMatrix = BuildMatrix();
-    Test.Log("original");
-    LogMatrix(myMatrix, 6, 4);
-    SolveMatrix(myMatrix, 6, 4);
-    Test.Log("solved");
-    LogMatrix(myMatrix, 6, 4);
-    return;
-
-    Point[,] BuildMatrix() {
-        var matrix = new Point[6, 4];
-        int x = 0, y = 0;
-        matrix[x++, y] = Point.ONE;
-        matrix[x++, y] = Point.ONE * -1;
-        matrix[x++, y] = Point.ZERO;
-        matrix[x++, y] = Point.ZERO;
-        matrix[x++, y] = Point.ZERO;
-        matrix[x, y++] = new Point(71, -80);
-        x = 0;
-        matrix[x++, y] = Point.ZERO;
-        matrix[x++, y] = Point.ZERO;
-        matrix[x++, y] = Point.ONE;
-        matrix[x++, y] = Point.ONE * -1;
-        matrix[x++, y] = Point.ZERO;
-        matrix[x, y++] = new Point(-71, 80);
-        x = 0;
-        matrix[x++, y] = Point.ONE * -1;
-        matrix[x++, y] = Point.ZERO;
-        matrix[x++, y] = Point.ZERO;
-        matrix[x++, y] = Point.ONE * -1;
-        matrix[x++, y] = Point.ONE * 2;
-        matrix[x, y++] = Point.ZERO;
-        x = 0;
-        matrix[x++, y] = Point.ZERO;
-        matrix[x++, y] = Point.ONE;
-        matrix[x++, y] = Point.ONE;
-        matrix[x++, y] = Point.ZERO;
-        matrix[x++, y] = Point.ZERO;
-        matrix[x, y] = new Point(20187, 17273) * 2;
-        return matrix;
-    }
-
-    void SolveMatrix(Point[,] matrix, int width, int height) {
-        for (int x = 0, y = 0; x < width && y < height; x++, y++) {
-            if (matrix[x, y] == Point.ZERO) {
-                Swap2Rows(x, y);
-            }
-            for (int yBelow = y + 1; yBelow < height; yBelow++) {
-                if (matrix[x, yBelow] != Point.ZERO) {
-                    SubtractMultipleOfRow(x, yBelow);
-                }
-            }
-        }
-        return;
-
-        void Swap2Rows(int pivotX, int pivotY) {
-            if (!TryFindRow(pivotX, pivotY, +1, out int y)) {
-                return;
-            }
-            for (var x = 0; x < width; x++) {
-                (matrix[x, pivotY], matrix[x, y]) = (matrix[x, y], matrix[x, pivotY]);
-            }
-        }
-
-        void SubtractMultipleOfRow(int pivotX, int cellY) {
-            TryFindRow(pivotX, cellY, -1, out int y);
-            var multiple = matrix[pivotX, cellY] / matrix[pivotX, y];
-            for (var x = 0; x < width; x++) {
-                matrix[x, cellY] -= matrix[x, y] * multiple;
-            }
-        }
-
-        bool TryFindRow(int x, int y, int direction, out int row) {
-            row = y + direction;
-            while (row < height && matrix[x, row] == Point.ZERO) {
-                row += direction;
-            }
-            return row < height;
-        }
-    }
-
-    void LogMatrix(Point[,] matrix, int width, int height) {
-        for (var y = 0; y < height; y++) {
-            var row = "";
-            for (var x = 0; x < width; x++) {
-                row += matrix[x, y] + "\t";
-            }
-            Test.Log(row);
-        }
-    }
-}
-
 Test.From = "Two";
 // https://adventofcode.com/2026/day/7
 Test.Run((input, part, expected) => {
@@ -163,13 +27,13 @@ class Instructions {
         Point foundPoint;
         int total = values.Count;
         while (!known.TryGetValue(searchId, out foundPoint)) {
-            int before = values.Count;
+            var before = (values.Count, known.Count);
             for (int i = values.Count - 1; i >= 0; i--) {
                 if (TryProcess(i)) {
                     values.RemoveAt(i);
                 }
             }
-            if (values.Count == before) {
+            if ((values.Count, known.Count) == before) {
                 break;
             }
         }
@@ -236,18 +100,52 @@ class Instructions {
                 known[id] = point;
                 return true;
             }
+            TrySolve(between, between.Id);
         } else if (known.TryGetValue(between.Id1, out point1)) {
             if (SharesPoint(i, between.Id, between.Id2, out string id)) {
                 known[id] = point1;
                 return true;
             }
+            TrySolve(between, between.Id1);
         } else if (known.TryGetValue(between.Id2, out point2)) {
             if (SharesPoint(i, between.Id, between.Id1, out string id)) {
                 known[id] = point2;
                 return true;
             }
+            TrySolve(between, between.Id2);
         }
         return false;
+    }
+
+    void TrySolve(Between between, string id) {
+        var matrix = BuildMatrix(between, id, 7, out var ids, out var instructions);
+        //Test.Log("original");
+        //Test.Log(string.Join(Environment.NewLine, instructions));
+        //Test.Log(string.Join(", ", ids));
+        //LogMatrix(matrix, ids.Count, instructions.Count);
+        SolveMatrix(matrix, ids.Count, instructions.Count);
+        //Test.Log("solved");
+        //LogMatrix(matrix, ids.Count, instructions.Count);
+        for (var y = 0; y < instructions.Count; y++) {
+            int found = -1;
+            for (var x = 0; x < ids.Count - 1; x++) {
+                if (matrix[x, y] == default) {
+                    continue;
+                }
+                if (found < 0) {
+                    found = x;
+                } else {
+                    found = -1;
+                    break;
+                }
+            }
+            if (found > 0) {
+                string foundId = ids[found];
+                var foundPoint = matrix[found, y];
+                //Test.Log($"found {foundId} at {foundPoint}");
+                known[foundId] = matrix[ids.Count - 1, y] / foundPoint;
+            }
+        }
     }
 
     /// From instructions
@@ -287,6 +185,133 @@ class Instructions {
             }
         }
         return false;
+    }
+
+    Point[,] BuildMatrix(Between main, string knownId, int max, out List<string> ids,
+            out List<Instruction> instructions) {
+        ids = [.. main.Ids];
+        instructions = [main];
+        Queue<Instruction> queue = [];
+        queue.Enqueue(main);
+        while (queue.TryDequeue(out var current) && instructions.Count < max) {
+            foreach (string currentId in current.Ids) {
+                foreach (var next in values) {
+                    if (!next.Ids.Contains(currentId) || instructions.Contains(next)) {
+                        continue;
+                    }
+                    foreach (string nextId in next.Ids) {
+                        if (ids.Contains(nextId)) {
+                            continue;
+                        }
+                        ids.Add(nextId);
+                    }
+                    instructions.Add(next);
+                    queue.Enqueue(next);
+                }
+            }
+        }
+        ids.Remove(knownId);
+        ids.Add(knownId);
+        var matrix = new Point[ids.Count, instructions.Count];
+        for (var y = 0; y < instructions.Count; y++) {
+            switch (instructions[y]) {
+                case From from: {
+                    int x = ids.IndexOf(from.Id);
+                    matrix[x, y] = Point.ONE;
+                    x = ids.IndexOf(from.Id1);
+                    matrix[x, y] = Point.ONE * -1;
+                    x = ids.Count - 1;
+                    matrix[x, y] = from.Offset;
+                    break;
+                }
+                case Between between when !between.Ids.Contains(knownId): {
+                    int x = ids.IndexOf(between.Id);
+                    matrix[x, y] = Point.ONE * 2;
+                    x = ids.IndexOf(between.Id1);
+                    matrix[x, y] = Point.ONE * -1;
+                    x = ids.IndexOf(between.Id2);
+                    matrix[x, y] = Point.ONE * -1;
+                    break;
+                }
+                case Between between when between.Id == knownId: {
+                    int x = ids.IndexOf(between.Id1);
+                    matrix[x, y] = Point.ONE;
+                    x = ids.IndexOf(between.Id2);
+                    matrix[x, y] = Point.ONE;
+                    x = ids.Count - 1;
+                    matrix[x, y] = known[between.Id] * 2;
+                    break;
+                }
+                case Between between when between.Id1 == knownId: {
+                    int x = ids.IndexOf(between.Id);
+                    matrix[x, y] = Point.ONE * 2;
+                    x = ids.IndexOf(between.Id2);
+                    matrix[x, y] = Point.ONE * -1;
+                    x = ids.Count - 1;
+                    matrix[x, y] = known[between.Id1];
+                    break;
+                }
+                case Between between when between.Id2 == knownId: {
+                    int x = ids.IndexOf(between.Id);
+                    matrix[x, y] = Point.ONE * 2;
+                    x = ids.IndexOf(between.Id1);
+                    matrix[x, y] = Point.ONE * -1;
+                    x = ids.Count - 1;
+                    matrix[x, y] = known[between.Id2];
+                    break;
+                }
+            }
+        }
+        return matrix;
+    }
+
+    void SolveMatrix(Point[,] matrix, int width, int height) {
+        for (int x = 0, y = 0; x < width && y < height; x++, y++) {
+            if (matrix[x, y] == Point.ZERO) {
+                Swap2Rows(x, y);
+            }
+            for (int yBelow = y + 1; yBelow < height; yBelow++) {
+                if (matrix[x, yBelow] != Point.ZERO) {
+                    SubtractMultipleOfRow(x, yBelow);
+                }
+            }
+        }
+        return;
+
+        void Swap2Rows(int pivotX, int pivotY) {
+            if (!TryFindRow(pivotX, pivotY, +1, out int y)) {
+                return;
+            }
+            for (var x = 0; x < width; x++) {
+                (matrix[x, pivotY], matrix[x, y]) = (matrix[x, y], matrix[x, pivotY]);
+            }
+        }
+
+        void SubtractMultipleOfRow(int pivotX, int cellY) {
+            TryFindRow(pivotX, cellY, -1, out int y);
+            var multiple = matrix[pivotX, cellY] / matrix[pivotX, y];
+            for (var x = 0; x < width; x++) {
+                matrix[x, cellY] -= matrix[x, y] * multiple;
+            }
+        }
+
+        bool TryFindRow(int x, int y, int direction, out int row) {
+            row = y + direction;
+            while (row < height && matrix[x, row] == Point.ZERO) {
+                row += direction;
+            }
+            return row < height;
+        }
+    }
+
+    void LogMatrix(Point[,] matrix, int width, int height) {
+        for (var y = 0; y < height; y++) {
+            var row = "";
+            for (var x = 0; x < width; x++) {
+                row += matrix[x, y] + "\t";
+            }
+            Test.Log(row);
+        }
     }
 }
 
