@@ -31,8 +31,8 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
         while (true) {
             int before = tiles.Values.Count(Tiles.IsDamaged);
             foreach (var (point, _) in tiles.Where(it => it.Value == Tiles.DAMAGED)) {
-                if (IsCorner(point, out char corner)) {
-                    tiles[point] = corner;
+                if (IsCorner(point, out char tile) || IsOrthogonal(point, out tile)) {
+                    tiles[point] = tile;
                 }
             }
             if (tiles.Values.Count(Tiles.IsDamaged) == before) {
@@ -47,9 +47,11 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
         for (var i = 0; i < Screen.Directions4.Length; i++) {
             var direction = Screen.Directions4[i];
             var neighbor = point + direction;
-            if (!tiles.TryGetValue(neighbor, out char tile) || !Tiles.HasConnection(tile, direction)) {
+            if (!tiles.TryGetValue(neighbor, out char tile)) {
                 deadEnds[i] = true;
+                continue;
             }
+            deadEnds[i] = !Tiles.IsDamaged(tile) && !Tiles.HasConnection(tile, direction);
         }
         corner = '\0';
         if (deadEnds.Count(it => it) != 2) {
@@ -61,6 +63,29 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
             [true, false, true, false] => Tiles.TOP_RIGHT,
             [false, true, false, true] => Tiles.BOTTOM_LEFT,
             [true, false, false, true] => Tiles.BOTTOM_RIGHT,
+            _ => throw new UnreachableException()
+        };
+        return true;
+    }
+
+    bool IsOrthogonal(Point point, out char orthogonal) {
+        var connections = new bool[4];
+        for (var i = 0; i < Screen.Directions4.Length; i++) {
+            var direction = Screen.Directions4[i];
+            var neighbor = point + direction;
+            if (!tiles.TryGetValue(neighbor, out char tile)) {
+                continue;
+            }
+            connections[i] = Tiles.HasConnection(tile, direction);
+        }
+        orthogonal = '\0';
+        if (connections.Count(it => it) != 2) {
+            return false;
+        }
+        // RIGHT, LEFT, UP, DOWN
+        orthogonal = connections switch {
+            [false, false, true, true] => Tiles.VERTICAL,
+            [true, true, false, false] => Tiles.HORIZONTAL,
             _ => throw new UnreachableException()
         };
         return true;
@@ -96,9 +121,8 @@ static class Tiles {
 
     public static bool HasConnection(char tile, Point direction) {
         return tile switch {
-            DAMAGED => true,
-            VERTICAL => direction == Screen.LEFT || direction == Screen.RIGHT,
-            HORIZONTAL => direction == Screen.UP || direction == Screen.DOWN,
+            VERTICAL => direction == Screen.UP || direction == Screen.DOWN,
+            HORIZONTAL => direction == Screen.LEFT || direction == Screen.RIGHT,
             TOP_LEFT => direction == Screen.UP || direction == Screen.LEFT,
             TOP_RIGHT => direction == Screen.UP || direction == Screen.RIGHT,
             BOTTOM_LEFT => direction == Screen.DOWN || direction == Screen.LEFT,
