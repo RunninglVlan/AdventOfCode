@@ -151,11 +151,11 @@ Test.Run((input, part, expected) => {
 });
 
 class Instructions {
-    List<IInstruction> values = null!;
+    List<Instruction> values = null!;
     readonly Dictionary<string, Point> known = [];
 
     public void Read(string instructions) {
-        values = [.. instructions.Split(Environment.NewLine).Select(IInstruction.Parse)];
+        values = [.. instructions.Split(Environment.NewLine).Select(Instruction.Parse)];
     }
 
     public Point Search(string searchId) {
@@ -290,25 +290,32 @@ class Instructions {
     }
 }
 
-interface IInstruction {
-    public static IInstruction Parse(string instruction) {
+abstract record Instruction(string[] Ids) {
+    public static Instruction Parse(string instruction) {
         return instruction.Split(' ') switch {
             [var id, .., "at", var point] => new At(id, Point.Parse(point)),
-            [var id, .., var point, "from", var id1] => new From(id, Point.Parse(point), id1),
-            [var id, .., "between", var id1, "and", var id2] => new Between(id, id1, id2),
+            [var id, .., var point, "from", var id1] => new From([id, id1], Point.Parse(point)),
+            [var id, .., "between", var id1, "and", var id2] => new Between([id, id1, id2]),
             _ => throw new UnreachableException()
         };
     }
 }
 
-record At(string Id, Point Point) : IInstruction {
+record At(string Id, Point Point) : Instruction([Id]) {
     public override string ToString() => $"{Id} is at {Point}";
 }
 
-record From(string Id, Point Offset, string Id1) : IInstruction {
+record From(string[] Ids, Point Offset) : Instruction(Ids) {
+    public string Id => Ids[0];
+    public string Id1 => Ids[1];
+
     public override string ToString() => $"{Id} is {Offset} from {Id1}";
 }
 
-record Between(string Id, string Id1, string Id2) : IInstruction {
+record Between(string[] Ids) : Instruction(Ids) {
+    public string Id => Ids[0];
+    public string Id1 => Ids[1];
+    public string Id2 => Ids[2];
+
     public override string ToString() => $"{Id} is between {Id1} and {Id2}";
 }
