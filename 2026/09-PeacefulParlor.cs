@@ -2,12 +2,16 @@
 #:include ../generic/Test.cs
 #:include ../generic/Geometry.cs
 
-Test.LogEnabled = false;
+using System.Diagnostics;
+
 // https://adventofcode.com/2026/day/9
 Test.Run((input, part, expected) => {
     var mainboard = Mainboard.Parse(input);
     mainboard.Log();
     mainboard.DeduceTraces();
+    if (part == 2) {
+        mainboard.CompleteLoop();
+    }
     Test.Log();
     mainboard.Log();
     long time = mainboard.PrintTime();
@@ -107,6 +111,82 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
         }
     }
 
+    public void CompleteLoop() {
+        var start = NextDamaged();
+        TrySolve(start);
+        return;
+
+        bool TrySolve(Move current) {
+            if (tiles[current.Point] != Tiles.DAMAGED) {
+                if (tiles.Values.Count(Tiles.IsDamaged) == 0) {
+                    return true;
+                }
+                current = NextDamaged();
+            }
+            foreach (char trace in traceTimes.Keys) {
+                var traceConnections = tileConnections[trace];
+                if (!traceConnections.Contains(current.Direction) || !IsValid(current.Point, trace)) {
+                    continue;
+                }
+                var nextDirection = traceConnections.First(it => it != current.Direction) * -1;
+                var next = new Move(current.Point + nextDirection, nextDirection);
+                if (!next.Point.InBounds(width, height)) {
+                    continue;
+                }
+                tiles[current.Point] = trace;
+                if (TrySolve(next)) {
+                    return true;
+                }
+                tiles[current.Point] = Tiles.DAMAGED;
+            }
+            return false;
+        }
+    }
+
+    Move NextDamaged() {
+        foreach ((var point, char _) in tiles.Where(it => it.Value == Tiles.DAMAGED)) {
+            var connection = Connection(point);
+            if (connection != null) {
+                return new Move(point, connection.Value);
+            }
+        }
+        throw new UnreachableException();
+    }
+
+    Point? Connection(Point point) {
+        foreach (var direction in Screen.Directions4) {
+            if (!tiles.TryGetValue(point + direction, out char neighbor)) {
+                continue;
+            }
+            if (!tileConnections.TryGetValue(neighbor, out var connections)) {
+                continue;
+            }
+            if (connections.Contains(direction)) {
+                return direction * -1;
+            }
+        }
+        return null;
+    }
+
+    bool IsValid(Point point, char tile) {
+        var connections = tileConnections[tile];
+        foreach (var direction in Screen.Directions4) {
+            if (!tiles.TryGetValue(point + direction, out char neighbor) || Tiles.IsDamaged(neighbor)) {
+                continue;
+            }
+            var neighborConnections = tileConnections[neighbor];
+            var neighborDirection = direction * -1;
+            if (neighborConnections.Contains(direction)) {
+                if (!connections.Contains(neighborDirection)) {
+                    return false;
+                }
+            } else if (connections.Contains(neighborDirection)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public long PrintTime() {
         long sum = 0;
         foreach ((var point, char tile) in tiles) {
@@ -118,6 +198,8 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
         return sum;
     }
 }
+
+readonly record struct Move(Point Point, Point Direction);
 
 static class Tiles {
     public const char OBSTRUCTION = '#';
