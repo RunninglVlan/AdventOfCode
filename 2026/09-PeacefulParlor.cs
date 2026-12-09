@@ -2,16 +2,20 @@
 #:include ../generic/Test.cs
 #:include ../generic/Geometry.cs
 
+Test.LogEnabled = false;
 // https://adventofcode.com/2026/day/9
 Test.Run((input, part, expected) => {
     var mainboard = Mainboard.Parse(input);
+    mainboard.Log();
     mainboard.DeduceTraces();
+    Test.Log();
+    mainboard.Log();
     long time = mainboard.PrintTime();
     Assert.ActualEqualsExpected(time, expected);
 });
 
 class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
-    readonly Dictionary<char, int> times = new() {
+    readonly Dictionary<char, int> traceTimes = new() {
         { Tiles.VERTICAL, 2 },
         { Tiles.HORIZONTAL, 3 },
         { Tiles.TOP_LEFT, 5 },
@@ -78,7 +82,7 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
         return corner != 0;
     }
 
-    void Log() {
+    public void Log() {
         for (var y = 0; y < height; y++) {
             var row = "";
             for (var x = 0; x < width; x++) {
@@ -91,8 +95,11 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
 
     public long PrintTime() {
         long sum = 0;
-        foreach ((var point, char tile) in tiles.Where(it => Tiles.IsTrace(it.Value))) {
-            sum += times[tile] * (1 + point.Y + point.X * 1000);
+        foreach ((var point, char tile) in tiles) {
+            if (!traceTimes.TryGetValue(tile, out int time)) {
+                continue;
+            }
+            sum += time * (1 + point.Y + point.X * 1000);
         }
         return sum;
     }
@@ -109,7 +116,6 @@ static class Tiles {
     public const char BOTTOM_RIGHT = 'J';
 
     public static bool IsDamaged(char tile) => tile == DAMAGED;
-    public static bool IsTrace(char tile) => tile != OBSTRUCTION && tile != DAMAGED;
 
     public static bool? HasConnection(char tile, Point direction) {
         return tile switch {
