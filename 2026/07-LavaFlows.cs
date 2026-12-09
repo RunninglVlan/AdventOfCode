@@ -1,6 +1,7 @@
 ﻿#!/usr/bin/env dotnet
 #:include ../generic/Test.cs
 #:include ../generic/Geometry.cs
+#:include ../generic/Gauss.cs
 
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -123,7 +124,7 @@ class Instructions {
         //Test.Log(string.Join(Environment.NewLine, instructions));
         //Test.Log(string.Join(", ", ids));
         //LogMatrix(matrix, ids.Count, instructions.Count);
-        SolveMatrix(matrix, ids.Count, instructions.Count);
+        Gauss<Point>.Eliminate(matrix);
         //Test.Log("solved");
         //LogMatrix(matrix, ids.Count, instructions.Count);
         for (var y = 0; y < instructions.Count; y++) {
@@ -263,45 +264,6 @@ class Instructions {
             }
         }
         return matrix;
-    }
-
-    void SolveMatrix(Point[,] matrix, int width, int height) {
-        for (int x = 0, y = 0; x < width && y < height; x++, y++) {
-            if (matrix[x, y] == Point.ZERO) {
-                Swap2Rows(x, y);
-            }
-            for (int yBelow = y + 1; yBelow < height; yBelow++) {
-                if (matrix[x, yBelow] != Point.ZERO) {
-                    SubtractMultipleOfRow(x, yBelow);
-                }
-            }
-        }
-        return;
-
-        void Swap2Rows(int pivotX, int pivotY) {
-            if (!TryFindRow(pivotX, pivotY, +1, out int y)) {
-                return;
-            }
-            for (var x = 0; x < width; x++) {
-                (matrix[x, pivotY], matrix[x, y]) = (matrix[x, y], matrix[x, pivotY]);
-            }
-        }
-
-        void SubtractMultipleOfRow(int pivotX, int cellY) {
-            TryFindRow(pivotX, cellY, -1, out int y);
-            var multiple = matrix[pivotX, cellY] / matrix[pivotX, y];
-            for (var x = 0; x < width; x++) {
-                matrix[x, cellY] -= matrix[x, y] * multiple;
-            }
-        }
-
-        bool TryFindRow(int x, int y, int direction, out int row) {
-            row = y + direction;
-            while (row < height && matrix[x, row] == Point.ZERO) {
-                row += direction;
-            }
-            return row < height;
-        }
     }
 
     void LogMatrix(Point[,] matrix, int width, int height) {

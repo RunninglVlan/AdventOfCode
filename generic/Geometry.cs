@@ -1,4 +1,9 @@
-﻿readonly record struct Point(int X, int Y) {
+﻿using System.Numerics;
+
+readonly record struct Point(int X, int Y) :
+        ISubtractionOperators<Point, Point, Point>,
+        IMultiplyOperators<Point, Point, Point>, IDivisionOperators<Point, Point, Point>,
+        IEqualityOperators<Point, Point, bool> {
     public static readonly Point ZERO = new(0, 0);
     public static readonly Point UP = new(0, 1);
     static readonly Point DOWN = new(0, -1);
