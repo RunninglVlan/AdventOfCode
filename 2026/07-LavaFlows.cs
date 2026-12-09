@@ -82,7 +82,6 @@ class Instructions {
         return false;
     }
 
-    [SuppressMessage("ReSharper", "InvertIf")]
     bool TryProcessBetween(int i, Between between) {
         if (known.TryGetValue(between.Id1, out var point1) && known.TryGetValue(between.Id2, out var point2)) {
             known[between.Id] = (point1 + point2) / 2;
@@ -140,12 +139,13 @@ class Instructions {
                     break;
                 }
             }
-            if (found > 0) {
-                string foundId = ids[found];
-                var foundPoint = matrix[found, y];
-                //Test.Log($"found {foundId} at {foundPoint}");
-                known[foundId] = matrix[ids.Count - 1, y] / foundPoint;
+            if (found <= 0) {
+                continue;
             }
+            string foundId = ids[found];
+            var foundPoint = matrix[found, y];
+            //Test.Log($"found {foundId} at {foundPoint}");
+            known[foundId] = matrix[ids.Count - 1, y] / foundPoint;
         }
     }
 
@@ -192,6 +192,49 @@ class Instructions {
             out List<Instruction> instructions) {
         ids = [.. main.Ids];
         instructions = [main];
+        FindRelated(main, knownId, max, ids, instructions);
+        var matrix = new Point[ids.Count, instructions.Count];
+        for (var y = 0; y < instructions.Count; y++) {
+            switch (instructions[y]) {
+                case From from: {
+                    Set(ids.IndexOf(from.Id), y, Point.ONE);
+                    Set(ids.IndexOf(from.Id1), y, Point.ONE * -1);
+                    Set(ids.Count - 1, y, from.Offset);
+                    break;
+                }
+                case Between between when !between.Ids.Contains(knownId): {
+                    Set(ids.IndexOf(between.Id), y, Point.ONE * 2);
+                    Set(ids.IndexOf(between.Id1), y, Point.ONE * -1);
+                    Set(ids.IndexOf(between.Id2), y, Point.ONE * -1);
+                    break;
+                }
+                case Between between when between.Id == knownId: {
+                    Set(ids.IndexOf(between.Id1), y, Point.ONE);
+                    Set(ids.IndexOf(between.Id2), y, Point.ONE);
+                    Set(ids.Count - 1, y, known[between.Id] * 2);
+                    break;
+                }
+                case Between between when between.Id1 == knownId: {
+                    Set(ids.IndexOf(between.Id), y, Point.ONE * 2);
+                    Set(ids.IndexOf(between.Id2), y, Point.ONE * -1);
+                    Set(ids.Count - 1, y, known[between.Id1]);
+                    break;
+                }
+                case Between between when between.Id2 == knownId: {
+                    Set(ids.IndexOf(between.Id), y, Point.ONE * 2);
+                    Set(ids.IndexOf(between.Id1), y, Point.ONE * -1);
+                    Set(ids.Count - 1, y, known[between.Id2]);
+                    break;
+                }
+            }
+        }
+        return matrix;
+
+        void Set(int x, int y, Point value) => matrix[x, y] = value;
+    }
+
+    [SuppressMessage("ReSharper", "ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator")]
+    void FindRelated(Between main, string knownId, int max, List<string> ids, List<Instruction> instructions) {
         Queue<Instruction> queue = [];
         queue.Enqueue(main);
         while (queue.TryDequeue(out var current) && instructions.Count < max) {
@@ -213,57 +256,6 @@ class Instructions {
         }
         ids.Remove(knownId);
         ids.Add(knownId);
-        var matrix = new Point[ids.Count, instructions.Count];
-        for (var y = 0; y < instructions.Count; y++) {
-            switch (instructions[y]) {
-                case From from: {
-                    int x = ids.IndexOf(from.Id);
-                    matrix[x, y] = Point.ONE;
-                    x = ids.IndexOf(from.Id1);
-                    matrix[x, y] = Point.ONE * -1;
-                    x = ids.Count - 1;
-                    matrix[x, y] = from.Offset;
-                    break;
-                }
-                case Between between when !between.Ids.Contains(knownId): {
-                    int x = ids.IndexOf(between.Id);
-                    matrix[x, y] = Point.ONE * 2;
-                    x = ids.IndexOf(between.Id1);
-                    matrix[x, y] = Point.ONE * -1;
-                    x = ids.IndexOf(between.Id2);
-                    matrix[x, y] = Point.ONE * -1;
-                    break;
-                }
-                case Between between when between.Id == knownId: {
-                    int x = ids.IndexOf(between.Id1);
-                    matrix[x, y] = Point.ONE;
-                    x = ids.IndexOf(between.Id2);
-                    matrix[x, y] = Point.ONE;
-                    x = ids.Count - 1;
-                    matrix[x, y] = known[between.Id] * 2;
-                    break;
-                }
-                case Between between when between.Id1 == knownId: {
-                    int x = ids.IndexOf(between.Id);
-                    matrix[x, y] = Point.ONE * 2;
-                    x = ids.IndexOf(between.Id2);
-                    matrix[x, y] = Point.ONE * -1;
-                    x = ids.Count - 1;
-                    matrix[x, y] = known[between.Id1];
-                    break;
-                }
-                case Between between when between.Id2 == knownId: {
-                    int x = ids.IndexOf(between.Id);
-                    matrix[x, y] = Point.ONE * 2;
-                    x = ids.IndexOf(between.Id1);
-                    matrix[x, y] = Point.ONE * -1;
-                    x = ids.Count - 1;
-                    matrix[x, y] = known[between.Id2];
-                    break;
-                }
-            }
-        }
-        return matrix;
     }
 
     void LogMatrix(Point[,] matrix, int width, int height) {
@@ -281,8 +273,8 @@ abstract record Instruction(string[] Ids) {
     public static Instruction Parse(string instruction) {
         return instruction.Split(' ') switch {
             [var id, .., "at", var point] => new At(id, Point.Parse(point)),
-            [var id, .., var point, "from", var id1] => new From([id, id1], Point.Parse(point)),
-            [var id, .., "between", var id1, "and", var id2] => new Between([id, id1, id2]),
+            [var id, .., var point, "from", var id1] => new From(id, Point.Parse(point), id1),
+            [var id, .., "between", var id1, "and", var id2] => new Between(id, id1, id2),
             _ => throw new UnreachableException()
         };
     }
@@ -292,17 +284,10 @@ record At(string Id, Point Point) : Instruction([Id]) {
     public override string ToString() => $"{Id} is at {Point}";
 }
 
-record From(string[] Ids, Point Offset) : Instruction(Ids) {
-    public string Id => Ids[0];
-    public string Id1 => Ids[1];
-
+record From(string Id, Point Offset, string Id1) : Instruction([Id, Id1]) {
     public override string ToString() => $"{Id} is {Offset} from {Id1}";
 }
 
-record Between(string[] Ids) : Instruction(Ids) {
-    public string Id => Ids[0];
-    public string Id1 => Ids[1];
-    public string Id2 => Ids[2];
-
+record Between(string Id, string Id1, string Id2) : Instruction([Id, Id1, Id2]) {
     public override string ToString() => $"{Id} is between {Id1} and {Id2}";
 }
