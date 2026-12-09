@@ -26,6 +26,7 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
     }
 
     public void DeduceTraces() {
+        Log();
         while (true) {
             int before = tiles.Values.Count(Tiles.IsDamaged);
             foreach (var (point, _) in tiles.Where(it => it.Value == Tiles.DAMAGED)) {
@@ -36,8 +37,9 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
             if (tiles.Values.Count(Tiles.IsDamaged) == before) {
                 break;
             }
-            Log();
         }
+        Test.Log();
+        Log();
     }
 
     bool TryDeduce(Point point, out char corner) {
@@ -54,11 +56,17 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
         // RIGHT, LEFT, UP, DOWN
         corner = connections switch {
             [_, false, false, _] => Tiles.TOP_LEFT,
+            [true, _, _, true] => Tiles.TOP_LEFT,
             [false, _, false, _] => Tiles.TOP_RIGHT,
+            [_, true, _, true] => Tiles.TOP_RIGHT,
             [_, false, _, false] => Tiles.BOTTOM_LEFT,
+            [true, _, true, _] => Tiles.BOTTOM_LEFT,
             [false, _, _, false] => Tiles.BOTTOM_RIGHT,
+            [_, true, true, _] => Tiles.BOTTOM_RIGHT,
             [_, _, true, true] => Tiles.VERTICAL,
+            [false, false, _, _] => Tiles.VERTICAL,
             [true, true, _, _] => Tiles.HORIZONTAL,
+            [_, _, false, false] => Tiles.HORIZONTAL,
             _ => '\0'
         };
         return corner != 0;
