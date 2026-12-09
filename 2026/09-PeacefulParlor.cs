@@ -24,6 +24,16 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
         { Tiles.BOTTOM_RIGHT, 13 }
     };
 
+    readonly Dictionary<char, Point[]> tileConnections = new() {
+        { Tiles.OBSTRUCTION, [] },
+        { Tiles.VERTICAL, [Screen.UP, Screen.DOWN] },
+        { Tiles.HORIZONTAL, [Screen.LEFT, Screen.RIGHT] },
+        { Tiles.TOP_LEFT, [Screen.UP, Screen.LEFT] },
+        { Tiles.TOP_RIGHT, [Screen.UP, Screen.RIGHT] },
+        { Tiles.BOTTOM_LEFT, [Screen.DOWN, Screen.LEFT] },
+        { Tiles.BOTTOM_RIGHT, [Screen.DOWN, Screen.RIGHT] }
+    };
+
     public static Mainboard Parse(string mainboard) {
         Dictionary<Point, char> tiles = [];
         string[] rows = mainboard.Split(Environment.NewLine);
@@ -53,18 +63,22 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
     }
 
     bool TryDeduce(Point point, out char corner) {
-        var connections = new bool?[4];
+        var pointConnections = new bool?[4];
         for (var i = 0; i < Screen.Directions4.Length; i++) {
             var direction = Screen.Directions4[i];
             var neighbor = point + direction;
             if (!tiles.TryGetValue(neighbor, out char tile)) {
-                connections[i] = false;
+                pointConnections[i] = false;
                 continue;
             }
-            connections[i] = Tiles.HasConnection(tile, direction);
+            if (!tileConnections.TryGetValue(tile, out var connections)) {
+                pointConnections[i] = null;
+                continue;
+            }
+            pointConnections[i] = connections.Contains(direction);
         }
         // RIGHT, LEFT, UP, DOWN
-        corner = connections switch {
+        corner = pointConnections switch {
             [_, false, false, _] => Tiles.TOP_LEFT,
             [true, _, _, true] => Tiles.TOP_LEFT,
             [false, _, false, _] => Tiles.TOP_RIGHT,
@@ -116,17 +130,4 @@ static class Tiles {
     public const char BOTTOM_RIGHT = 'J';
 
     public static bool IsDamaged(char tile) => tile == DAMAGED;
-
-    public static bool? HasConnection(char tile, Point direction) {
-        return tile switch {
-            DAMAGED => null,
-            VERTICAL => direction == Screen.UP || direction == Screen.DOWN,
-            HORIZONTAL => direction == Screen.LEFT || direction == Screen.RIGHT,
-            TOP_LEFT => direction == Screen.UP || direction == Screen.LEFT,
-            TOP_RIGHT => direction == Screen.UP || direction == Screen.RIGHT,
-            BOTTOM_LEFT => direction == Screen.DOWN || direction == Screen.LEFT,
-            BOTTOM_RIGHT => direction == Screen.DOWN || direction == Screen.RIGHT,
-            _ => false
-        };
-    }
 }
