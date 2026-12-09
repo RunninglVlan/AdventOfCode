@@ -6,6 +6,9 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
+// todo: gaussian repeats finding the same ids
+// todo: try back substitution - maybe i'll find new ids this way?
+// todo: maybe something with ids sharing points?
 Test.From = "Two";
 // https://adventofcode.com/2026/day/7
 Test.Run((input, part, expected) => {
@@ -119,13 +122,13 @@ class Instructions {
 
     void TrySolve(Between between, string id) {
         var matrix = BuildMatrix(between, id, 7, out var ids, out var instructions);
-        //Test.Log("original");
-        //Test.Log(string.Join(Environment.NewLine, instructions));
-        //Test.Log(string.Join(", ", ids));
-        //LogMatrix(matrix, ids.Count, instructions.Count);
+        Test.Log("original");
+        Test.Log(string.Join(Environment.NewLine, instructions));
+        Test.Log(string.Join(", ", ids));
+        LogMatrix(matrix, ids.Count, instructions.Count);
         Gauss<Point>.Eliminate(matrix);
-        //Test.Log("solved");
-        //LogMatrix(matrix, ids.Count, instructions.Count);
+        Test.Log("solved");
+        LogMatrix(matrix, ids.Count, instructions.Count);
         for (var y = 0; y < instructions.Count; y++) {
             int found = -1;
             for (var x = 0; x < ids.Count - 1; x++) {
@@ -144,7 +147,7 @@ class Instructions {
             }
             string foundId = ids[found];
             var foundPoint = matrix[found, y];
-            //Test.Log($"found {foundId} at {foundPoint}");
+            Test.Log($"found {foundId} at {foundPoint}");
             known[foundId] = matrix[ids.Count - 1, y] / foundPoint;
         }
     }
