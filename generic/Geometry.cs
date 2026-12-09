@@ -53,6 +53,10 @@ static class Screen {
     public static readonly Point LEFT = new(-1, 0);
     public static readonly Point RIGHT = new(1, 0);
 
+    public static Point[] Directions4 { get; } = [
+        RIGHT, LEFT, UP, DOWN
+    ];
+
     public static Point TurnRight(Point point) => new(-point.Y, point.X);
 
     public static Point ParseDirection(char direction, bool arrows = true) => arrows
