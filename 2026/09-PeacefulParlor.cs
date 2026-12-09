@@ -12,26 +12,16 @@ Test.Run((input, part, expected) => {
     Assert.ActualEqualsExpected(time, expected);
 });
 
-class Mainboard(Dictionary<Point, Tile> tiles, int width, int height) {
+class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
     public static Mainboard Parse(string mainboard) {
-        Dictionary<Point, Tile> tiles = [];
+        Dictionary<Point, char> tiles = [];
         string[] rows = mainboard.Split(Environment.NewLine);
         int height = rows.Length;
         int width = rows[0].Length;
         for (var y = 0; y < height; y++) {
             for (var x = 0; x < width; x++) {
                 var point = new Point(x, y);
-                tiles[point] = rows[y][x] switch {
-                    '#' => Tile.Obstruction,
-                    '.' => Tile.Damaged,
-                    '|' => Tile.Vertical,
-                    '-' => Tile.Horizontal,
-                    'F' => Tile.TopLeft,
-                    '7' => Tile.TopRight,
-                    'L' => Tile.BottomLeft,
-                    'J' => Tile.BottomRight,
-                    _ => throw new UnreachableException()
-                };
+                tiles[point] = rows[y][x];
             }
         }
         return new Mainboard(tiles, width, height);
@@ -39,40 +29,36 @@ class Mainboard(Dictionary<Point, Tile> tiles, int width, int height) {
 
     public void DeduceTraces() {
         while (true) {
-            int before = tiles.Values.Count(IsDamaged);
-            foreach (var (point, _) in tiles.Where(it => it.Value == Tile.Damaged)) {
-                if (IsCorner(point, out var corner)) {
+            int before = tiles.Values.Count(Tiles.IsDamaged);
+            foreach (var (point, _) in tiles.Where(it => it.Value == Tiles.DAMAGED)) {
+                if (IsCorner(point, out char corner)) {
                     tiles[point] = corner;
                 }
             }
-            if (tiles.Values.Count(IsDamaged) == before) {
+            if (tiles.Values.Count(Tiles.IsDamaged) == before) {
                 break;
             }
             Log();
         }
-        return;
-
-        bool IsDamaged(Tile tile) => tile == Tile.Damaged;
     }
 
-    bool IsCorner(Point point, out Tile corner) {
-        corner = default;
+    bool IsCorner(Point point, out char corner) {
         var obstructions = new bool[4];
         for (var i = 0; i < Screen.Directions4.Length; i++) {
-            var direction = Screen.Directions4[i];
-            var neighbor = point + direction;
-            if (!tiles.TryGetValue(neighbor, out var tile) || tile == Tile.Obstruction) {
+            var neighbor = point + Screen.Directions4[i];
+            if (!tiles.TryGetValue(neighbor, out char tile) || tile == Tiles.OBSTRUCTION) {
                 obstructions[i] = true;
             }
         }
+        corner = '\0';
         if (obstructions.Count(it => it) != 2) {
             return false;
         }
         corner = obstructions switch {
-            [false, true, true, false] => Tile.TopLeft,
-            [true, false, true, false] => Tile.TopRight,
-            [false, true, false, true] => Tile.BottomLeft,
-            [true, false, false, true] => Tile.BottomRight,
+            [false, true, true, false] => Tiles.TOP_LEFT,
+            [true, false, true, false] => Tiles.TOP_RIGHT,
+            [false, true, false, true] => Tiles.BOTTOM_LEFT,
+            [true, false, false, true] => Tiles.BOTTOM_RIGHT,
             _ => throw new UnreachableException()
         };
         return true;
@@ -83,17 +69,7 @@ class Mainboard(Dictionary<Point, Tile> tiles, int width, int height) {
             var row = "";
             for (var x = 0; x < width; x++) {
                 var point = new Point(x, y);
-                row += tiles[point] switch {
-                    Tile.Obstruction => "#",
-                    Tile.Damaged => ".",
-                    Tile.Vertical => "|",
-                    Tile.Horizontal => "-",
-                    Tile.TopLeft => "F",
-                    Tile.TopRight => "7",
-                    Tile.BottomLeft => "L",
-                    Tile.BottomRight => "J",
-                    _ => throw new UnreachableException()
-                };
+                row += tiles[point];
             }
             Test.Log(row);
         }
@@ -104,13 +80,15 @@ class Mainboard(Dictionary<Point, Tile> tiles, int width, int height) {
     }
 }
 
-enum Tile {
-    Obstruction,
-    Damaged,
-    Vertical,
-    Horizontal,
-    TopLeft,
-    TopRight,
-    BottomLeft,
-    BottomRight
+static class Tiles {
+    public const char OBSTRUCTION = '#';
+    public const char DAMAGED = '.';
+    public const char VERTICAL = '|';
+    public const char HORIZONTAL = '-';
+    public const char TOP_LEFT = 'F';
+    public const char TOP_RIGHT = '7';
+    public const char BOTTOM_LEFT = 'L';
+    public const char BOTTOM_RIGHT = 'J';
+
+    public static bool IsDamaged(char tile) => tile == DAMAGED;
 }
