@@ -6,11 +6,20 @@
 Test.Run((input, part, expected) => {
     var mainboard = Mainboard.Parse(input);
     mainboard.DeduceTraces();
-    int time = mainboard.PrintTime();
+    long time = mainboard.PrintTime();
     Assert.ActualEqualsExpected(time, expected);
 });
 
 class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
+    readonly Dictionary<char, int> times = new() {
+        { Tiles.VERTICAL, 2 },
+        { Tiles.HORIZONTAL, 3 },
+        { Tiles.TOP_LEFT, 5 },
+        { Tiles.TOP_RIGHT, 7 },
+        { Tiles.BOTTOM_LEFT, 11 },
+        { Tiles.BOTTOM_RIGHT, 13 }
+    };
+
     public static Mainboard Parse(string mainboard) {
         Dictionary<Point, char> tiles = [];
         string[] rows = mainboard.Split(Environment.NewLine);
@@ -26,7 +35,6 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
     }
 
     public void DeduceTraces() {
-        Log();
         while (true) {
             int before = tiles.Values.Count(Tiles.IsDamaged);
             foreach (var (point, _) in tiles.Where(it => it.Value == Tiles.DAMAGED)) {
@@ -38,8 +46,6 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
                 break;
             }
         }
-        Test.Log();
-        Log();
     }
 
     bool TryDeduce(Point point, out char corner) {
@@ -83,8 +89,12 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
         }
     }
 
-    public int PrintTime() {
-        throw new NotImplementedException();
+    public long PrintTime() {
+        long sum = 0;
+        foreach ((var point, char tile) in tiles.Where(it => Tiles.IsTrace(it.Value))) {
+            sum += times[tile] * (1 + point.Y + point.X * 1000);
+        }
+        return sum;
     }
 }
 
@@ -99,6 +109,7 @@ static class Tiles {
     public const char BOTTOM_RIGHT = 'J';
 
     public static bool IsDamaged(char tile) => tile == DAMAGED;
+    public static bool IsTrace(char tile) => tile != OBSTRUCTION && tile != DAMAGED;
 
     public static bool? HasConnection(char tile, Point direction) {
         return tile switch {
