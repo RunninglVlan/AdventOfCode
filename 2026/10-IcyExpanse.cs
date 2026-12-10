@@ -7,6 +7,8 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
+Test.From = "Two Example";
+Test.Until = "Two";
 Test.ExpectedSeparator = "---";
 // https://adventofcode.com/2026/day/10
 Test.Run((input, part, expected) => {
