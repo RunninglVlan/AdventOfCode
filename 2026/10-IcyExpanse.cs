@@ -46,9 +46,14 @@ class Grid : IGameWithCost<RobotState> {
     }
 
     int MoveIndividually(IEnumerable<Point> robots) {
+        Test.Log();
         return robots
                 .Select(robot => Pathfinding<Point>.Shortest(robot, it => cells[it] == Cells.SHELTER, Next)!)
-                .Select(it => it.Count - 1).Sum();
+                .Select(it => {
+                    int instructions = it.Count - 1;
+                    Test.Log(instructions);
+                    return instructions;
+                }).Sum();
 
         IEnumerable<Point> Next(Point current) {
             foreach (var direction in Screen.Directions4) {
@@ -64,6 +69,7 @@ class Grid : IGameWithCost<RobotState> {
     int MoveTogether(Point[] robots) {
         var start = new RobotState(robots);
         if (stateSearch.TryFind(start, out var end)) {
+            Test.Log(end.cost);
             return end.cost;
         }
         throw new UnreachableException();
