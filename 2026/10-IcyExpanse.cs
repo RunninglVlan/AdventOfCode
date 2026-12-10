@@ -7,9 +7,9 @@ Test.ExpectedSeparator = "---";
 // https://adventofcode.com/2026/day/10
 Test.Run((input, part, expected) => {
     string[] gridInput = input.Split(Environment.NewLine + Environment.NewLine);
-    int instructions = gridInput
+    long instructions = gridInput
             .Select(Grid.Parse)
-            .Aggregate(1, (current, grid) => current * grid.MoveRobots());
+            .Aggregate(1L, (current, grid) => current * grid.MoveRobots());
     Assert.ActualEqualsExpected(instructions, expected);
 });
 
