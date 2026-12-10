@@ -65,7 +65,7 @@ class Grid : CostStateSearch<RobotState>.IGame {
     [SuppressMessage("ReSharper", "ConvertIfStatementToReturnStatement")]
     int MoveTogether() {
         var robots = robotPaths.Select(it => it.First()).ToArray();
-        var start = new RobotState(robots);
+        var start = new RobotState(robots, new int[robots.Length]);
         if (stateSearch.TryFind(start, out var end)) {
             Test.Log(end.cost);
             return end.cost;
@@ -78,9 +78,10 @@ class Grid : CostStateSearch<RobotState>.IGame {
     }
 
     public IEnumerable<(RobotState, int cost)> Next(RobotState current) {
-        foreach (var direction in Screen.Directions4) {
+        foreach (var direction in NextDirections(current)) {
             var moved = false;
             var nextRobots = new Point[current.Robots.Length];
+            var nextPathIndices = new int[current.Robots.Length];
             for (var i = 0; i < current.Robots.Length; i++) {
                 var robot = current.Robots[i];
                 var nextRobot = robot + direction;
@@ -88,18 +89,44 @@ class Grid : CostStateSearch<RobotState>.IGame {
                     nextRobot = robot;
                 } else {
                     moved = true;
+                    var path = robotPaths[i];
+                    int currentIndex = current.PathIndices[i];
+                    int nextIndex = currentIndex + 1;
+                    if (nextIndex < path.Count && nextRobot == path[nextIndex]) {
+                        nextPathIndices[i] = nextIndex;
+                    }
                 }
                 nextRobots[i] = nextRobot;
             }
             if (!moved) {
                 continue;
             }
-            yield return (new RobotState(nextRobots), 1);
+            yield return (new RobotState(nextRobots, nextPathIndices), 1);
+        }
+    }
+
+    IEnumerable<Point> NextDirections(RobotState current) {
+        for (var i = 0; i < current.Robots.Length; i++) {
+            var robot = current.Robots[i];
+            var path = robotPaths[i];
+            int currentIndex = current.PathIndices[i];
+            if (robot != path[currentIndex]) {
+                var returnDirection = path[currentIndex] - robot;
+                var normalized = new Point(Math.Sign(returnDirection.X), Math.Sign(returnDirection.Y));
+                yield return normalized;
+                continue;
+            }
+            int nextIndex = currentIndex + 1;
+            if (nextIndex >= path.Count) {
+                continue;
+            }
+            var nextDirection = path[nextIndex] - robot;
+            yield return nextDirection;
         }
     }
 }
 
-readonly record struct RobotState(Point[] Robots) {
+readonly record struct RobotState(Point[] Robots, int[] PathIndices) {
     public bool Equals(RobotState other) {
         return Robots.SequenceEqual(other.Robots);
     }
