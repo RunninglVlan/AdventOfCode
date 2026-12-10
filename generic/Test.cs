@@ -12,10 +12,11 @@ static class Test {
     public static bool LogEnabled { get; set; } = true;
     public static string? ExpectedSeparator { get; set; }
     public static string CaseFile { get; set; } = CASE_FILE;
+    public static string LogFile { get; set; } = LOG_FILE;
 
     public static void Run(Action<string, int, string> action) {
         Console.OutputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
-        File.WriteAllText(LOG_FILE, null);
+        File.WriteAllText(LogFile, null);
         string cases = ReadCases();
         var consoleIn = Console.In;
         var stringIn = new StringReader(cases);
@@ -96,7 +97,7 @@ static class Test {
     }
 
     static void LogInternal(object? line = null, bool console = false, ConsoleColor? color = null) {
-        File.AppendAllText(LOG_FILE, $"{line}{Environment.NewLine}");
+        File.AppendAllText(LogFile, $"{line}{Environment.NewLine}");
         if (!console) {
             return;
         }
