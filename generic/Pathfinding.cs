@@ -1,13 +1,18 @@
 ﻿static class Pathfinding<T> where T : IEquatable<T> {
-    /// BFS
+    /// BFS to end
     public static List<T>? Shortest(T start, T end, Func<T, IEnumerable<T>> getNext) {
+        return Shortest(start, it => it.Equals(end), getNext);
+    }
+
+    /// BFS to endPredicate
+    public static List<T>? Shortest(T start, Predicate<T> endPredicate, Func<T, IEnumerable<T>> getNext) {
         Dictionary<T, T> parents = [];
         Queue<T> queue = [];
         HashSet<T> visited = [];
         queue.Enqueue(start);
         visited.Add(start);
         while (queue.TryDequeue(out var current)) {
-            if (current.Equals(end)) {
+            if (endPredicate(current)) {
                 return Reconstruct(parents, start, current);
             }
             foreach (var next in getNext(current)) {

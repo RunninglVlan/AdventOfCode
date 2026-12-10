@@ -1,19 +1,15 @@
 ﻿#!/usr/bin/env dotnet
 #:include ../generic/Test.cs
 #:include ../generic/Geometry.cs
-
-using System.Diagnostics;
+#:include ../generic/Pathfinding.cs
 
 // https://adventofcode.com/2026/day/9
 Test.Run((input, part, expected) => {
     var mainboard = Mainboard.Parse(input);
-    mainboard.Log();
     mainboard.DeduceTraces();
     if (part == 2) {
         mainboard.CompleteLoop();
     }
-    Test.Log();
-    mainboard.Log();
     long time = mainboard.PrintTime();
     Assert.ActualEqualsExpected(time, expected);
 });
@@ -112,16 +108,18 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
     }
 
     public void CompleteLoop() {
-        var start = NextDamaged();
+        TryGetNext(Point.ZERO, out var start);
         TrySolve(start);
         return;
 
         bool TrySolve(Move current) {
             if (tiles[current.Point] != Tiles.DAMAGED) {
-                if (tiles.Values.Count(Tiles.IsDamaged) == 0) {
+                if (!tiles.Values.Any(Tiles.IsDamaged)) {
                     return true;
                 }
-                current = NextDamaged();
+                if (!TryGetNext(current.Point, out current)) {
+                    return false;
+                }
             }
             foreach (char trace in traceTimes.Keys) {
                 var traceConnections = tileConnections[trace];
@@ -143,29 +141,21 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
         }
     }
 
-    Move NextDamaged() {
-        foreach ((var point, char _) in tiles.Where(it => it.Value == Tiles.DAMAGED)) {
-            var connection = Connection(point);
-            if (connection != null) {
-                return new Move(point, connection.Value);
-            }
+    bool TryGetNext(Point start, out Move nextDamaged) {
+        nextDamaged = default;
+        var path = Pathfinding<Point>.Shortest(start, it => tiles[it] == Tiles.DAMAGED, Next);
+        if (path == null) {
+            return false;
         }
-        throw new UnreachableException();
-    }
+        nextDamaged = new Move(path[^1], path[^1] - path[^2]);
+        return true;
 
-    Point? Connection(Point point) {
-        foreach (var direction in Screen.Directions4) {
-            if (!tiles.TryGetValue(point + direction, out char neighbor)) {
-                continue;
-            }
-            if (!tileConnections.TryGetValue(neighbor, out var connections)) {
-                continue;
-            }
-            if (connections.Contains(direction)) {
-                return direction * -1;
+        IEnumerable<Point> Next(Point current) {
+            char tile = tiles[current];
+            foreach (var connection in tileConnections[tile]) {
+                yield return current + connection * -1;
             }
         }
-        return null;
     }
 
     bool IsValid(Point point, char tile) {
