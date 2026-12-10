@@ -2,7 +2,7 @@
 #:include ../generic/Test.cs
 #:include ../generic/Geometry.cs
 #:include ../generic/Pathfinding.cs
-#:include ../generic/StateSearchWithCost.cs
+#:include ../generic/CostStateSearch.cs
 
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -17,13 +17,13 @@ Test.Run((input, part, expected) => {
     Assert.ActualEqualsExpected(instructions, expected);
 });
 
-class Grid : IGameWithCost<RobotState> {
+class Grid : CostStateSearch<RobotState>.IGame {
     readonly Dictionary<Point, char> cells;
-    readonly StateSearchWithCost<RobotState> stateSearch;
+    readonly CostStateSearch<RobotState> stateSearch;
 
     Grid(Dictionary<Point, char> cells) {
         this.cells = cells;
-        stateSearch = new StateSearchWithCost<RobotState>(this);
+        stateSearch = new CostStateSearch<RobotState>(this);
     }
 
     public static Grid Parse(string grid) {
@@ -48,14 +48,14 @@ class Grid : IGameWithCost<RobotState> {
     int MoveIndividually(IEnumerable<Point> robots) {
         Test.Log();
         return robots
-                .Select(robot => Pathfinding<Point>.Shortest(robot, it => cells[it] == Cells.SHELTER, Next)!)
+                .Select(robot => Pathfinding<Point>.Shortest(robot, it => cells[it] == Cells.SHELTER, NextCell)!)
                 .Select(it => {
                     int instructions = it.Count - 1;
                     Test.Log(instructions);
                     return instructions;
                 }).Sum();
 
-        IEnumerable<Point> Next(Point current) {
+        IEnumerable<Point> NextCell(Point current) {
             foreach (var direction in Screen.Directions4) {
                 var next = current + direction;
                 if (cells[next] != Cells.CRYSTAL) {
@@ -79,7 +79,7 @@ class Grid : IGameWithCost<RobotState> {
         return state.Robots.All(it => cells[it] == Cells.SHELTER);
     }
 
-    public IEnumerable<(RobotState, int cost)> NextWithCost(RobotState current) {
+    public IEnumerable<(RobotState, int cost)> Next(RobotState current) {
         foreach (var direction in Screen.Directions4) {
             var moved = false;
             var nextRobots = new Point[current.Robots.Length];
