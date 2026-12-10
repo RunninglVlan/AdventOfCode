@@ -5,10 +5,7 @@
 
 using System.Diagnostics;
 
-var path = AppContext.GetData("EntryPointFilePath") as string;
-string fileName = Path.GetFileNameWithoutExtension(path)!;
-Test.CaseFile = $"{fileName}.cases";
-Test.LogFile = $"{fileName}.log";
+Test.Local = true;
 Test.From = "Two";
 // https://adventofcode.com/2026/day/9
 Test.Run((input, part, expected) => {

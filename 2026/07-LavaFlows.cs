@@ -6,10 +6,7 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
-var path = AppContext.GetData("EntryPointFilePath") as string;
-string fileName = Path.GetFileNameWithoutExtension(path)!;
-Test.CaseFile = $"{fileName}.cases";
-Test.LogFile = $"{fileName}.log";
+Test.Local = true;
 Test.LogEnabled = false;
 // todo: gaussian repeats finding the same ids
 // todo: try back substitution - maybe i'll find new ids this way?

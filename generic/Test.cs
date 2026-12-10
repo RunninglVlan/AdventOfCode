@@ -11,12 +11,13 @@ static class Test {
     public static string? Until { get; set; }
     public static bool LogEnabled { get; set; } = true;
     public static string? ExpectedSeparator { get; set; }
-    public static string CaseFile { get; set; } = CASE_FILE;
-    public static string LogFile { get; set; } = LOG_FILE;
+    public static bool Local { get; set; }
+    static (string testCases, string log) files;
 
     public static void Run(Action<string, int, string> action) {
+        SetFiles();
         Console.OutputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
-        File.WriteAllText(LogFile, null);
+        File.WriteAllText(files.log, null);
         string cases = ReadCases();
         var consoleIn = Console.In;
         var stringIn = new StringReader(cases);
@@ -52,8 +53,18 @@ static class Test {
         LogInternal($"All tests took {totalTime}ms", console: true);
     }
 
+    static void SetFiles() {
+        if (!Local) {
+            files = (CASE_FILE, LOG_FILE);
+        } else {
+            var path = AppContext.GetData("EntryPointFilePath") as string;
+            string fileName = Path.GetFileNameWithoutExtension(path)!;
+            files = ($"{fileName}.cases", $"{fileName}.log");
+        }
+    }
+
     static string ReadCases() {
-        string cases = File.ReadAllText(CaseFile);
+        string cases = File.ReadAllText(files.testCases);
         string[] lines = cases.ReplaceLineEndings(Environment.NewLine).Split(Environment.NewLine);
         if (From != null) {
             int start = Array.IndexOf(lines, From);
@@ -97,7 +108,7 @@ static class Test {
     }
 
     static void LogInternal(object? line = null, bool console = false, ConsoleColor? color = null) {
-        File.AppendAllText(LogFile, $"{line}{Environment.NewLine}");
+        File.AppendAllText(files.log, $"{line}{Environment.NewLine}");
         if (!console) {
             return;
         }

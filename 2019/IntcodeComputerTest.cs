@@ -2,7 +2,7 @@
 #:include ../generic/Test.cs
 #:include IntcodeComputer.cs
 
-Test.CaseFile = "IntcodeComputerTest.cases";
+Test.Local = true;
 var computer = new IntcodeComputer();
 Test.Run((program, part, expected) => {
     var consoleOut = Console.Out;
