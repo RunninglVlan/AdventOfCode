@@ -3,10 +3,12 @@
 #:include ../generic/Geometry.cs
 #:include ../generic/Pathfinding.cs
 
+Test.From = "Two";
 // https://adventofcode.com/2026/day/9
 Test.Run((input, part, expected) => {
     var mainboard = Mainboard.Parse(input);
     mainboard.DeduceTraces();
+    mainboard.Log();
     if (part == 2) {
         mainboard.CompleteLoop();
     }
@@ -97,6 +99,7 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
     }
 
     public void Log() {
+        Test.Log();
         for (var y = 0; y < height; y++) {
             var row = "";
             for (var x = 0; x < width; x++) {
@@ -108,6 +111,7 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
     }
 
     public void CompleteLoop() {
+        Console.Clear();
         TryGetNext(Point.ZERO, out var start);
         TrySolve(start);
         return;
@@ -132,12 +136,24 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
                     continue;
                 }
                 tiles[current.Point] = trace;
+                SetCursor(current.Point);
+                Console.Write(trace);
+                Test.Step();
                 if (TrySolve(next)) {
                     return true;
                 }
                 tiles[current.Point] = Tiles.DAMAGED;
+                SetCursor(current.Point);
+                Console.Write(trace);
+                Test.Step();
             }
             return false;
+        }
+
+        void SetCursor(Point point) {
+            try {
+                Console.SetCursorPosition(point.X, point.Y);
+            } catch { }
         }
     }
 

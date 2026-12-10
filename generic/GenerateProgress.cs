@@ -16,7 +16,7 @@ using System.Text.RegularExpressions;
 const string root = "../";
 const int firstYear = 2015;
 const int levelsPerLine = 13; // 25 days take two lines, 12 days take one
-const string inProgressSolution = "07-LavaFlows.cs";
+HashSet<string> inProgressSolutions = ["07-LavaFlows.cs", "09-PeacefulParlor.cs"];
 
 // Everything is scanned before writing, so an invalid solution file leaves all READMEs untouched.
 var years = ScanYears();
@@ -59,7 +59,7 @@ YearProgress ScanYear(int year) {
 
     foreach (string path in Directory.GetFiles(folder, "*.cs")) {
         string solution = Path.GetFileName(path);
-        if (solution == inProgressSolution) {
+        if (inProgressSolutions.Contains(solution)) {
             continue;
         }
         var match = solutionFile.Match(solution);
