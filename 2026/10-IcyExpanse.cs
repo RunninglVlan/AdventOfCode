@@ -11,15 +11,18 @@ Test.ExpectedSeparator = "---";
 // https://adventofcode.com/2026/day/10
 Test.Run((input, part, expected) => {
     string[] gridInput = input.Split(Environment.NewLine + Environment.NewLine);
-    long instructions = gridInput
-            .Select(Grid.Parse)
-            .Aggregate(1L, (current, grid) => current * grid.MoveRobots(part == 2));
+    long instructions = 1;
+    foreach (var grid in gridInput.Select(Grid.Parse)) {
+        grid.FindRobotPaths();
+        instructions *= grid.MoveRobots(part == 2);
+    }
     Assert.ActualEqualsExpected(instructions, expected);
 });
 
 class Grid : CostStateSearch<RobotState>.IGame {
     readonly Dictionary<Point, char> cells;
     readonly CostStateSearch<RobotState> stateSearch;
+    readonly List<List<Point>> robotPaths = [];
 
     Grid(Dictionary<Point, char> cells) {
         this.cells = cells;
@@ -40,33 +43,26 @@ class Grid : CostStateSearch<RobotState>.IGame {
         return new Grid(cells);
     }
 
-    public int MoveRobots(bool together) {
+    public void FindRobotPaths() {
         var robots = cells.Where(it => it.Value == Cells.ROBOT).Select(it => it.Key);
-        return !together ? MoveIndividually(robots) : MoveTogether([.. robots]);
+        foreach (var robot in robots) {
+            var path = Pathfinding<Point>.Shortest(robot, it => cells[it] == Cells.SHELTER, NextCell)!;
+            robotPaths.Add(path);
+        }
+        return;
+
+        IEnumerable<Point> NextCell(Point current) => Screen.Directions4
+                .Select(it => current + it)
+                .Where(it => cells[it] != Cells.CRYSTAL);
     }
 
-    int MoveIndividually(IEnumerable<Point> robots) {
-        Test.Log();
-        return robots
-                .Select(robot => Pathfinding<Point>.Shortest(robot, it => cells[it] == Cells.SHELTER, NextCell)!)
-                .Select(it => {
-                    int instructions = it.Count - 1;
-                    Test.Log(instructions);
-                    return instructions;
-                }).Sum();
-
-        IEnumerable<Point> NextCell(Point current) {
-            foreach (var direction in Screen.Directions4) {
-                var next = current + direction;
-                if (cells[next] != Cells.CRYSTAL) {
-                    yield return next;
-                }
-            }
-        }
+    public long MoveRobots(bool together) {
+        return !together ? robotPaths.Sum(it => it.Count - 1) : MoveTogether();
     }
 
     [SuppressMessage("ReSharper", "ConvertIfStatementToReturnStatement")]
-    int MoveTogether(Point[] robots) {
+    int MoveTogether() {
+        var robots = robotPaths.Select(it => it.First()).ToArray();
         var start = new RobotState(robots);
         if (stateSearch.TryFind(start, out var end)) {
             Test.Log(end.cost);
