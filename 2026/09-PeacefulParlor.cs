@@ -3,12 +3,18 @@
 #:include ../generic/Geometry.cs
 #:include ../generic/Pathfinding.cs
 
+using System.Diagnostics;
+
+var path = AppContext.GetData("EntryPointFilePath") as string;
+string fileName = Path.GetFileNameWithoutExtension(path)!;
+Test.CaseFile = $"{fileName}.cases";
+Test.LogFile = $"{fileName}.log";
 Test.From = "Two";
 // https://adventofcode.com/2026/day/9
 Test.Run((input, part, expected) => {
     var mainboard = Mainboard.Parse(input);
     mainboard.DeduceTraces();
-    mainboard.Log();
+    // mainboard.Log();
     if (part == 2) {
         mainboard.CompleteLoop();
     }
@@ -111,13 +117,21 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
     }
 
     public void CompleteLoop() {
-        Console.Clear();
+        var stopwatch = Stopwatch.StartNew();
+        int damagedStart = tiles.Values.Count(Tiles.IsDamaged);
+        var limit = 10;
         TryGetNext(Point.ZERO, out var start);
         TrySolve(start);
         return;
 
         bool TrySolve(Move current) {
             if (tiles[current.Point] != Tiles.DAMAGED) {
+                int currentProgress = damagedStart - tiles.Values.Count(Tiles.IsDamaged);
+                if (currentProgress > limit) {
+                    Test.Log($"{currentProgress}/{damagedStart}: {stopwatch.ElapsedMilliseconds}ms");
+                    limit = currentProgress;
+                    stopwatch = Stopwatch.StartNew();
+                }
                 if (!tiles.Values.Any(Tiles.IsDamaged)) {
                     return true;
                 }
@@ -136,24 +150,12 @@ class Mainboard(Dictionary<Point, char> tiles, int width, int height) {
                     continue;
                 }
                 tiles[current.Point] = trace;
-                SetCursor(current.Point);
-                Console.Write(trace);
-                Test.Step();
                 if (TrySolve(next)) {
                     return true;
                 }
                 tiles[current.Point] = Tiles.DAMAGED;
-                SetCursor(current.Point);
-                Console.Write(trace);
-                Test.Step();
             }
             return false;
-        }
-
-        void SetCursor(Point point) {
-            try {
-                Console.SetCursorPosition(point.X, point.Y);
-            } catch { }
         }
     }
 
