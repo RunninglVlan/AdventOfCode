@@ -68,8 +68,8 @@ class Grid : CostStateSearch<RobotState>.IGame {
         var robots = robotPaths.Select(it => it.First()).ToArray();
         var start = new RobotState(robots, new int[robots.Length], 0);
         if (stateSearch.TryFind(start, out var end)) {
-            Test.Log(end.value.Instructions);
-            return end.value.Instructions;
+            Test.Log(end.Instructions);
+            return end.Instructions;
         }
         throw new UnreachableException();
     }

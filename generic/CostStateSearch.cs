@@ -3,15 +3,15 @@
     readonly Dictionary<T, int> visited = [];
 
     /// Dijkstra
-    public bool TryFind(T start, out (T value, int cost) end) {
-        end = default;
+    public bool TryFind(T start, out T end) {
+        end = default!;
         queue.Clear();
         queue.Enqueue(start, 0);
         visited.Clear();
         visited.Add(start, 0);
         while (queue.TryDequeue(out var current, out int currentCost)) {
             if (game.HasReachedEnd(current)) {
-                end = (current, currentCost);
+                end = current;
                 return true;
             }
             foreach ((var next, int cost) in game.Next(current)) {
