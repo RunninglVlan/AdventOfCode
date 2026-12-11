@@ -2,13 +2,11 @@
 #:include ../generic/Test.cs
 #:include ../generic/Geometry.cs
 #:include ../generic/Pathfinding.cs
-#:include ../generic/CostStateSearch.cs
+#:include ../generic/CostBeamSearch.cs
 
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
-Test.From = "Two Example";
-Test.Until = "Two";
 Test.ExpectedSeparator = "---";
 // https://adventofcode.com/2026/day/10
 Test.Run((input, part, expected) => {
@@ -21,15 +19,15 @@ Test.Run((input, part, expected) => {
     Assert.ActualEqualsExpected(instructions, expected);
 });
 
-class Grid : CostStateSearch<RobotState>.IGame {
+class Grid : CostBeamSearch<RobotState>.IGame {
     readonly Dictionary<Point, char> cells;
-    readonly CostStateSearch<RobotState> stateSearch;
+    readonly CostBeamSearch<RobotState> stateSearch;
     readonly List<List<Point>> robotPaths = [];
     int Robots => robotPaths.Count;
 
     Grid(Dictionary<Point, char> cells) {
         this.cells = cells;
-        stateSearch = new CostStateSearch<RobotState>(this);
+        stateSearch = new CostBeamSearch<RobotState>(this, 1_000_000);
     }
 
     public static Grid Parse(string grid) {
@@ -67,7 +65,7 @@ class Grid : CostStateSearch<RobotState>.IGame {
     int MoveTogether() {
         var robots = robotPaths.Select(it => it.First()).ToArray();
         var start = new RobotState(robots, new int[robots.Length], 0);
-        if (stateSearch.TryFind(start, out var end)) {
+        if (stateSearch.TryFind(start, int.MaxValue, out var end)) {
             Test.Log(end.Instructions);
             return end.Instructions;
         }
@@ -78,7 +76,7 @@ class Grid : CostStateSearch<RobotState>.IGame {
         return state.Robots.All(it => cells[it] == Cells.SHELTER);
     }
 
-    public IEnumerable<(RobotState, int cost)> Next(RobotState current) {
+    public IEnumerable<(RobotState, int cost)> Next(RobotState current, int _) {
         foreach (var direction in Screen.Directions4) {
             var moved = false;
             int cost = Robots;
