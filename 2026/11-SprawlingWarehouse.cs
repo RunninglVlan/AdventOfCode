@@ -7,11 +7,24 @@ using System.Diagnostics;
 // https://adventofcode.com/2026/day/11
 Test.Run((input, part, expected) => {
     string[] instructions = input.Split(Environment.NewLine);
-    long id = instructions
-            .Aggregate<string, long>(2026, (current, it) => Execute(it, current));
-    Assert.ActualEqualsExpected(id, expected);
+    long result;
+    if (part == 1) {
+        result = Run(2026, instructions);
+    } else {
+        result = 0;
+        for (var i = short.MinValue; i < short.MaxValue; i++) {
+            if (Run(i, instructions) == 2026) {
+                result++;
+            }
+        }
+    }
+    Assert.ActualEqualsExpected(result, expected);
 });
 return;
+
+long Run(int accumulator, string[] instructions) {
+    return instructions.Aggregate<string, long>(accumulator, (current, it) => Execute(it, current));
+}
 
 long Execute(string instruction, long value) {
     string[] data = instruction.Split(' ');
