@@ -66,6 +66,7 @@ class Grid : CostBeamSearch<RobotState>.IGame {
         var robots = robotPaths.Select(it => it.First()).ToArray();
         var start = new RobotState(robots, new int[robots.Length], 0);
         if (stateSearch.TryFind(start, int.MaxValue, out var end)) {
+            // todo: remove debug
             Test.Log(end.Instructions);
             return end.Instructions;
         }
