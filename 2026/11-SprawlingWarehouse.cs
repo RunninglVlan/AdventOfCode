@@ -3,6 +3,7 @@
 #:include ../generic/StringExtensions.cs
 
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 
 // https://adventofcode.com/2026/day/11
 Test.Run((input, part, expected) => {
@@ -22,8 +23,8 @@ Test.Run((input, part, expected) => {
 });
 return;
 
-long Run(int accumulator, Instruction[] instructions) {
-    return instructions.Aggregate<Instruction, long>(accumulator, (current, it) => it.Execute(current));
+long Run(long accumulator, Instruction[] instructions) {
+    return instructions.Aggregate(accumulator, (current, it) => it.Execute(current));
 }
 
 readonly record struct Instruction(long Operand, Operator Operator, Conditional? Conditional) {
@@ -43,10 +44,11 @@ readonly record struct Instruction(long Operand, Operator Operator, Conditional?
         };
     }
 
+    [SuppressMessage("ReSharper", "InvertIf")]
     public long Execute(long value) {
         if (Conditional is { } conditional) {
-            if (conditional.LessThan && value >= conditional.Operand
-                    || !conditional.LessThan && value <= conditional.Operand) {
+            (long operand, bool lessThan) = conditional;
+            if (lessThan && value >= operand || !lessThan && value <= operand) {
                 return value;
             }
         }
