@@ -12,12 +12,20 @@ static class Test {
     public static bool LogEnabled { get; set; } = true;
     public static string? ExpectedSeparator { get; set; }
     public static bool Local { get; set; }
-    static (string testCases, string log) files;
+    static (string, string) files;
+
+    static (string testCases, string log) Files {
+        get {
+            if (string.IsNullOrEmpty(files.Item1)) {
+                SetFiles();
+            }
+            return files;
+        }
+    }
 
     public static void Run(Action<string, int, string> action) {
-        SetFiles();
         Console.OutputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
-        File.WriteAllText(files.log, null);
+        File.WriteAllText(Files.log, null);
         string cases = ReadCases();
         var consoleIn = Console.In;
         var stringIn = new StringReader(cases);
@@ -64,7 +72,7 @@ static class Test {
     }
 
     static string ReadCases() {
-        string cases = File.ReadAllText(files.testCases);
+        string cases = File.ReadAllText(Files.testCases);
         string[] lines = cases.ReplaceLineEndings(Environment.NewLine).Split(Environment.NewLine);
         if (From != null) {
             int start = Array.IndexOf(lines, From);
@@ -108,7 +116,7 @@ static class Test {
     }
 
     static void LogInternal(object? line = null, bool console = false, ConsoleColor? color = null) {
-        File.AppendAllText(files.log, $"{line}{Environment.NewLine}");
+        File.AppendAllText(Files.log, $"{line}{Environment.NewLine}");
         if (!console) {
             return;
         }
