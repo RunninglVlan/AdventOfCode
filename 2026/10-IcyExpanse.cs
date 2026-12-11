@@ -25,6 +25,7 @@ class Grid : CostStateSearch<RobotState>.IGame {
     readonly Dictionary<Point, char> cells;
     readonly CostStateSearch<RobotState> stateSearch;
     readonly List<List<Point>> robotPaths = [];
+    int Robots => robotPaths.Count;
 
     Grid(Dictionary<Point, char> cells) {
         this.cells = cells;
@@ -80,9 +81,9 @@ class Grid : CostStateSearch<RobotState>.IGame {
     public IEnumerable<(RobotState, int cost)> Next(RobotState current) {
         foreach (var direction in NextDirections(current)) {
             var moved = false;
-            var nextRobots = new Point[current.Robots.Length];
-            var nextPathIndices = new int[current.Robots.Length];
-            for (var i = 0; i < current.Robots.Length; i++) {
+            var nextRobots = new Point[Robots];
+            var nextPathIndices = new int[Robots];
+            for (var i = 0; i < Robots; i++) {
                 var robot = current.Robots[i];
                 var nextRobot = robot + direction;
                 if (cells[nextRobot] == Cells.CRYSTAL) {
@@ -106,7 +107,7 @@ class Grid : CostStateSearch<RobotState>.IGame {
     }
 
     IEnumerable<Point> NextDirections(RobotState current) {
-        for (var i = 0; i < current.Robots.Length; i++) {
+        for (var i = 0; i < Robots; i++) {
             var robot = current.Robots[i];
             var path = robotPaths[i];
             int currentIndex = current.PathIndices[i];
