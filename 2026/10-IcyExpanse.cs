@@ -66,7 +66,7 @@ class Grid : CostStateSearch<RobotState>.IGame {
     [SuppressMessage("ReSharper", "ConvertIfStatementToReturnStatement")]
     int MoveTogether() {
         var robots = robotPaths.Select(it => it.First()).ToArray();
-        var start = new RobotState(robots, new int[robots.Length]);
+        var start = new RobotState(robots, new int[robots.Length], []);
         if (stateSearch.TryFind(start, out var end)) {
             Test.Log(end.cost);
             return end.cost;
@@ -102,7 +102,7 @@ class Grid : CostStateSearch<RobotState>.IGame {
             if (!moved) {
                 continue;
             }
-            yield return (new RobotState(nextRobots, nextPathIndices), 1);
+            yield return (new RobotState(nextRobots, nextPathIndices, [.. current.Directions, direction]), 1);
         }
     }
 
@@ -127,7 +127,7 @@ class Grid : CostStateSearch<RobotState>.IGame {
     }
 }
 
-readonly record struct RobotState(Point[] Robots, int[] PathIndices) {
+readonly record struct RobotState(Point[] Robots, int[] PathIndices, List<Point> Directions) {
     public bool Equals(RobotState other) {
         return Robots.SequenceEqual(other.Robots);
     }
@@ -140,6 +140,16 @@ readonly record struct RobotState(Point[] Robots, int[] PathIndices) {
         }
         return hash.ToHashCode();
     }
+
+    public override string ToString() => string.Concat(Directions.Select(ToString));
+
+    static string ToString(Point direction) => direction switch {
+        _ when direction == Screen.UP => "U",
+        _ when direction == Screen.DOWN => "D",
+        _ when direction == Screen.LEFT => "L",
+        _ when direction == Screen.RIGHT => "R",
+        _ => throw new ArgumentException($"Unsupported direction: {direction}")
+    };
 }
 
 static class Cells {
