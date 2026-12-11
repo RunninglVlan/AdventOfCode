@@ -5,6 +5,8 @@
 
 using System.Diagnostics;
 
+// todo: optimize based on elapsed logging, also time with perf
+// todo: remove debug
 Test.Local = true;
 Test.From = "Two";
 // https://adventofcode.com/2026/day/9

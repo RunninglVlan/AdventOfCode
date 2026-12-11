@@ -7,6 +7,11 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
+// todo: use accumulated cost instead of individual level cost?
+// todo: ask ai for cost beam search review?
+//  i'm not exactly using max levels
+//  i should at least return state on last level as before
+// todo: remove debug
 Test.ExpectedSeparator = "---";
 // https://adventofcode.com/2026/day/10
 Test.Run((input, part, expected) => {
@@ -66,7 +71,6 @@ class Grid : CostBeamSearch<RobotState>.IGame {
         var robots = robotPaths.Select(it => it.First()).ToArray();
         var start = new RobotState(robots, new int[robots.Length], 0);
         if (stateSearch.TryFind(start, int.MaxValue, out var end)) {
-            // todo: remove debug
             Test.Log(end.Instructions);
             return end.Instructions;
         }
