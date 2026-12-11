@@ -5,6 +5,10 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
+// todo: combine instructions
+// todo: why order of even simple non-conditional instructions matter?
+//  i.e., can't reorder acc = acc + -571; acc = -239464 - acc
+Test.Local = true;
 // https://adventofcode.com/2026/day/11
 Test.Run((input, part, expected) => {
     Instruction[] instructions = [.. input.Split(Environment.NewLine).Select(Instruction.Parse)];
