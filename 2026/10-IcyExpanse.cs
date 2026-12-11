@@ -66,10 +66,10 @@ class Grid : CostStateSearch<RobotState>.IGame {
     [SuppressMessage("ReSharper", "ConvertIfStatementToReturnStatement")]
     int MoveTogether() {
         var robots = robotPaths.Select(it => it.First()).ToArray();
-        var start = new RobotState(robots, new int[robots.Length], []);
+        var start = new RobotState(robots, new int[robots.Length], 0);
         if (stateSearch.TryFind(start, out var end)) {
-            Test.Log(end.cost);
-            return end.cost;
+            Test.Log(end.value.Instructions);
+            return end.value.Instructions;
         }
         throw new UnreachableException();
     }
@@ -79,10 +79,11 @@ class Grid : CostStateSearch<RobotState>.IGame {
     }
 
     public IEnumerable<(RobotState, int cost)> Next(RobotState current) {
-        foreach (var direction in NextDirections(current)) {
+        foreach (var direction in Screen.Directions4) {
             var moved = false;
+            int cost = Robots;
             var nextRobots = new Point[Robots];
-            var nextPathIndices = new int[Robots];
+            int[] nextPathIndices = [.. current.PathIndices];
             for (var i = 0; i < Robots; i++) {
                 var robot = current.Robots[i];
                 var nextRobot = robot + direction;
@@ -95,6 +96,7 @@ class Grid : CostStateSearch<RobotState>.IGame {
                     int nextIndex = currentIndex + 1;
                     if (nextIndex < path.Count && nextRobot == path[nextIndex]) {
                         nextPathIndices[i] = nextIndex;
+                        cost--;
                     }
                 }
                 nextRobots[i] = nextRobot;
@@ -102,32 +104,13 @@ class Grid : CostStateSearch<RobotState>.IGame {
             if (!moved) {
                 continue;
             }
-            yield return (new RobotState(nextRobots, nextPathIndices, [.. current.Directions, direction]), 1);
-        }
-    }
-
-    IEnumerable<Point> NextDirections(RobotState current) {
-        for (var i = 0; i < Robots; i++) {
-            var robot = current.Robots[i];
-            var path = robotPaths[i];
-            int currentIndex = current.PathIndices[i];
-            if (robot != path[currentIndex]) {
-                var returnDirection = path[currentIndex] - robot;
-                var normalized = new Point(Math.Sign(returnDirection.X), Math.Sign(returnDirection.Y));
-                yield return normalized;
-                continue;
-            }
-            int nextIndex = currentIndex + 1;
-            if (nextIndex >= path.Count) {
-                continue;
-            }
-            var nextDirection = path[nextIndex] - robot;
-            yield return nextDirection;
+            var next = new RobotState(nextRobots, nextPathIndices, current.Instructions + 1);
+            yield return (next, cost);
         }
     }
 }
 
-readonly record struct RobotState(Point[] Robots, int[] PathIndices, List<Point> Directions) {
+readonly record struct RobotState(Point[] Robots, int[] PathIndices, int Instructions) {
     public bool Equals(RobotState other) {
         return Robots.SequenceEqual(other.Robots);
     }
@@ -140,16 +123,6 @@ readonly record struct RobotState(Point[] Robots, int[] PathIndices, List<Point>
         }
         return hash.ToHashCode();
     }
-
-    public override string ToString() => string.Concat(Directions.Select(ToString));
-
-    static string ToString(Point direction) => direction switch {
-        _ when direction == Screen.UP => "U",
-        _ when direction == Screen.DOWN => "D",
-        _ when direction == Screen.LEFT => "L",
-        _ when direction == Screen.RIGHT => "R",
-        _ => throw new ArgumentException($"Unsupported direction: {direction}")
-    };
 }
 
 static class Cells {
