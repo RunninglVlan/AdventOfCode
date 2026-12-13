@@ -7,6 +7,7 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
+// todo: improve perf - currently getting p2 result takes minutes
 // todo: use accumulated cost instead of individual level cost?
 // todo: ask ai for cost beam search review?
 //  i'm not exactly using max levels
