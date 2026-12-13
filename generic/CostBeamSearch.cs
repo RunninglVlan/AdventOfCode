@@ -5,6 +5,7 @@
 
     public bool TryFind(T start, int levels, out T end) {
         end = default!;
+        currentLevel.Clear();
         currentLevel.Add((start, 0));
         for (var level = 0; level < levels; level++) {
             nextLevel.Clear();
